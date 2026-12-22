@@ -141,7 +141,9 @@ export async function middleware(request: NextRequest) {
   const hasLocale = getLocaleFromPath(pathname);
 
   if (hasLocale) {
-    return NextResponse.next();
+    const requestHeaders = new Headers(request.headers);
+    requestHeaders.set("x-site-locale", hasLocale);
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   if (
