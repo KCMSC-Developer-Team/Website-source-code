@@ -34,7 +34,6 @@ const publicRoutes = [
   "staffs",
   "student-life",
   "teachers",
-  "virtual-campus",
   "why-kcmsc",
 ] as const;
 

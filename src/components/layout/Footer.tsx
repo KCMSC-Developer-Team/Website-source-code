@@ -39,7 +39,6 @@ export function Footer({ locale }: { locale: Locale }) {
         [isBangla ? "পোশাকবিধি" : "Uniform", "admissions/uniform"],
         [isBangla ? "ক্লাস রুটিন" : "Class routine", "class-routine"],
         [isBangla ? "বৃত্তি" : "Scholarships", "scholarships"],
-        [isBangla ? "ফলাফল ও অর্জন" : "Achievements", "achievements"],
         [isBangla ? "ডাউনলোড" : "Downloads", "downloads"],
       ] as const,
     },
@@ -47,12 +46,10 @@ export function Footer({ locale }: { locale: Locale }) {
       title: isBangla ? "ক্যাম্পাস" : "CAMPUS",
       links: [
         [isBangla ? "শিক্ষাজীবন" : "Student life", "student-life"],
-        [isBangla ? "ক্লাব" : "Clubs", "clubs"],
         [isBangla ? "সুযোগ-সুবিধা" : "Facilities", "facilities"],
         [isBangla ? "ক্যালেন্ডার" : "Calendar", "calendar"],
         [isBangla ? "ইভেন্ট" : "Events", "events"],
         [isBangla ? "গ্যালারি" : "Gallery", "gallery"],
-        [isBangla ? "ভার্চুয়াল ক্যাম্পাস" : "Virtual campus", "virtual-campus"],
       ] as const,
     },
     {
