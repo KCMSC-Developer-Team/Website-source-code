@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return publicPageMetadata({ locale, path: "alumni", title: "Alumni", titleBn: "প্রাক্তন শিক্ষার্থী", description: "Read alumni stories and connect with the KCMSC alumni community.", descriptionBn: "প্রাক্তন শিক্ষার্থীদের গল্প ও কেসিএমএসসি কমিউনিটি সম্পর্কে জানুন।" });
 }
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function AlumniPage({
   params,
