@@ -3,9 +3,6 @@
 const nextConfig = {
   reactStrictMode: true,
 
-  // Generate a minimal production server for VPS deployment.
-  output: "standalone",
-
   async redirects() {
     // Legacy public URLs that have a verified equivalent in the new site.
     // Keep these explicit. Do not redirect unrelated legacy content to the homepage.
