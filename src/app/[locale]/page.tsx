@@ -52,12 +52,17 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     logo: "https://update.kcmsc.edu.bd/kcmsc/kcmsc-logo.webp",
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Dakshinkhan, Dhaka",
+      streetAddress: "275, 191 Prembagan Rd, Dakshin Khan",
+      addressLocality: "Dhaka",
+      postalCode: "1230",
       addressCountry: "BD",
-      ...(process.env.SCHOOL_STREET_ADDRESS ? { streetAddress: process.env.SCHOOL_STREET_ADDRESS } : {}),
     },
-    ...(process.env.SCHOOL_PHONE ? { telephone: process.env.SCHOOL_PHONE } : {}),
-    ...(process.env.SCHOOL_EIIN ? { identifier: { "@type": "PropertyValue", propertyID: "EIIN", value: process.env.SCHOOL_EIIN } } : {}),
+    telephone: "+8801793560466",
+    identifier: [
+      { "@type": "PropertyValue", propertyID: "EIIN", value: "137368" },
+      { "@type": "PropertyValue", propertyID: "School Code", value: "1417" },
+      { "@type": "PropertyValue", propertyID: "College Code", value: "1290" },
+    ],
   };
   return (
     <>
