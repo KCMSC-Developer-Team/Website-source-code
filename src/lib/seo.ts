@@ -33,11 +33,11 @@ export function publicPageMetadata({
     title: locale === "bn" ? titleBn : title,
     description: locale === "bn" ? descriptionBn : description,
     alternates: {
-      canonical: canonicalPath,
+      canonical: `${SITE_URL}${canonicalPath}`,
       languages: {
-        en: `/en${normalizedPath}`,
-        bn: `/bn${normalizedPath}`,
-        "x-default": `/en${normalizedPath}`,
+        en: `${SITE_URL}/en${normalizedPath}`,
+        bn: `${SITE_URL}/bn${normalizedPath}`,
+        "x-default": `${SITE_URL}/en${normalizedPath}`,
       },
     },
     openGraph: {
