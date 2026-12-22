@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import "@fontsource-variable/inter";
@@ -32,8 +33,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const locale = headers().get("x-site-locale") === "bn" ? "bn" : "en";
   return (
-    <html lang="en">
+    <html lang={locale}>
       <body>
         <SmoothScroll />
         <ScrollToTop />
