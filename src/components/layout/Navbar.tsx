@@ -15,9 +15,7 @@ type MenuGroup = {
   description: string;
   links: MenuLink[];
 };
-
-const CAMPUS_MAP_HREF =
-  "https://maps.google.com/?q=K+C+Model+School+%26+College+Dhaka";
+ 
 
 type PortalIconName = "admin" | "users" | "faculty" | "writer";
 
@@ -586,29 +584,6 @@ export function Navbar({ locale }: { locale: Locale }) {
                 </div>
               );
             })}
-            <a
-              href={CAMPUS_MAP_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={text("Open the campus map", "ক্যাম্পাসের মানচিত্র খুলুন")}
-              className="kc-nav-link !gap-1.5 !rounded-none !px-[10px] 2xl:!px-3"
-            >
-              <svg
-                width="15"
-                height="15"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-              {text("Map", "মানচিত্র")}
-            </a>
           </nav>
 
           <div className="kc-navbar-actions ml-auto flex shrink-0 items-center gap-1.5 xl:ml-4 xl:gap-2">
@@ -862,30 +837,6 @@ export function Navbar({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </div>
-            <a
-              href={CAMPUS_MAP_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={closeMobile}
-              className="mt-4 flex items-center gap-3 rounded-xl border border-[#d9d8cf] bg-white px-4 py-3 text-sm font-medium text-[#176b45] transition-colors hover:border-[#176b45]"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-                <circle cx="12" cy="10" r="2.5" />
-              </svg>
-              <span className="flex-1">{text("Campus map", "ক্যাম্পাসের মানচিত্র")}</span>
-              <span aria-hidden="true">↗</span>
-            </a>
             <div className="mt-5 rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5">
               <p className="text-sm leading-6 text-[#69716b]">
                 {text(
