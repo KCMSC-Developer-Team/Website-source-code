@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return publicPageMetadata({ locale, path: "notices", title: "Notices & News", titleBn: "নোটিশ ও সংবাদ", description: "Read official notices and latest news from KCMSC.", descriptionBn: "কেসিএমএসসির প্রাতিষ্ঠানিক নোটিশ ও সাম্প্রতিক সংবাদ পড়ুন।" });
 }
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 async function getPublishedNotices() {
   return prisma.notice.findMany({
