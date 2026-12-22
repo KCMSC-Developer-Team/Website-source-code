@@ -8,7 +8,7 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollToTop } from "@/components/motion/ScrollToTop";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://kcmsc.edu.bd"),
+  metadataBase: new URL("https://update.kcmsc.edu.bd"),
   title: "K C Model School & College",
   description:
     "Official website of K C Model School & College, Dakshinkhan, Dhaka.",
