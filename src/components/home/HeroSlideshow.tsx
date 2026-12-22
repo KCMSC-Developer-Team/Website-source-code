@@ -117,7 +117,8 @@ export function HeroSlideshow({ locale = "en" }: { locale?: string }) {
         <div className="kc-home-hero-content">
           <div className="kc-home-hero-copy" key={`${locale}-${active}`}>
             <p className="kc-home-hero-kicker"><span>{copy.kicker}</span><i /></p>
-            <h1>{copy.title}</h1>
+            <h1>{locale === "bn" ? "কে সি মডেল স্কুল অ্যান্ড কলেজ" : "K C Model School & College"}</h1>
+            <p className="kc-home-hero-slide-title">{copy.title}</p>
             <p className="kc-home-hero-description">{copy.body}</p>
           </div>
           <div className="kc-home-hero-controls">
