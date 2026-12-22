@@ -9,7 +9,6 @@ import {
   FiBriefcase,
   FiCalendar,
   FiShield,
-  FiUsers,
 } from "react-icons/fi";
 
 export const metadata = adminPageMetadata("Admin Dashboard | KCMSC Admin", "Overview of KCMSC website administration.");
@@ -55,7 +54,7 @@ export default async function DashboardOverviewPage() {
   ]);
 
   const firstName =
-    user.name?.trim().split(/\s+/)[0] ||
+    user.name?.trim().split(/\\s+/)[0] ||
     user.email?.split("@")[0] ||
     "Administrator";
 
@@ -107,9 +106,9 @@ export default async function DashboardOverviewPage() {
         { label: "Teachers & faculty", value: teachers, href: "/admin/teachers" },
         { label: "Administrators", value: administrators, href: "/admin/administrators" },
         { label: "Blogger profiles", value: bloggerProfiles, href: "/admin/blog/profiles" },
-        { label: "Clubs", value: clubs, href: "/admin/clubs" },
-        { label: "Facilities", value: facilities, href: "/admin/facilities" },
-        { label: "Achievements", value: achievements, href: "/admin/achievements" },
+        { label: "Clubs", value: clubs },
+        { label: "Facilities", value: facilities },
+        { label: "Achievements", value: achievements },
         { label: "Alumni messages", value: alumni, href: "/admin/alumni" },
         { label: "Help articles", value: helpArticles, href: "/admin/help" },
       ],
@@ -225,10 +224,17 @@ export default async function DashboardOverviewPage() {
               <ul className="admin-record-list">
                 {group.items.map((item) => (
                   <li key={item.label}>
-                    <Link href={item.href}>
-                      <span>{item.label}</span>
-                      <span className="admin-record-count">{item.value.toLocaleString()}</span>
-                    </Link>
+                    {item.href ? (
+                      <Link href={item.href}>
+                        <span>{item.label}</span>
+                        <span className="admin-record-count">{item.value.toLocaleString()}</span>
+                      </Link>
+                    ) : (
+                      <div className="flex items-center justify-between gap-3 px-4 py-3 text-ink-muted">
+                        <span>{item.label}</span>
+                        <span className="admin-record-count">{item.value.toLocaleString()}</span>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
