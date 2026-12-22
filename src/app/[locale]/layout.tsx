@@ -13,6 +13,10 @@ import { SitePopup } from "@/components/layout/SitePopup";
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
+// Database-backed public pages must render at request time. The Dokploy/Nixpacks
+// build container does not have access to the runtime PostgreSQL service.
+export const dynamic = "force-dynamic";
+
 // Knowledge quiz is hidden for now. Set to true to show it again.
 const SHOW_KNOWLEDGE_QUIZ = false;
 
