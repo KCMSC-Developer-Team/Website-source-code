@@ -487,15 +487,6 @@ export function Navbar({ locale }: { locale: Locale }) {
                 </Link>
 
                 <Link
-                  href="https://ems.kcmsc.edu.bd"
-                  tabIndex={showTopbar ? 0 : -1}
-                  className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
-                >
-                  <PortalIcon name="users" />
-                  {text("EMS Login", "ই.এম.এস লগইন")}
-                </Link>
-
-                <Link
                   href="/teacher/login"
                   tabIndex={showTopbar ? 0 : -1}
                   className="inline-flex items-center gap-1.5 font-semibold text-white transition hover:text-[#e5d8a7]"
