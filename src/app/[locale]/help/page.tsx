@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return publicPageMetadata({ locale, path: "help", title: "Help Center", titleBn: "সহায়তা কেন্দ্র", description: "Find answers to common questions about KCMSC.", descriptionBn: "কেসিএমএসসি সম্পর্কে সাধারণ প্রশ্নের উত্তর দেখুন।" });
 }
 
-export const revalidate = 300;
+export const dynamic = "force-dynamic";
 
 export default async function HelpCenterPage({
   params,
