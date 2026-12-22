@@ -44,7 +44,29 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     console.error("Failed to load homepage faculty.", facultyResult.reason);
   }
 
+  const organization = {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    name: "K C Model School & College",
+    url: "https://update.kcmsc.edu.bd",
+    logo: "https://update.kcmsc.edu.bd/kcmsc/kcmsc-logo.webp",
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "275, 191 Prembagan Rd, Dakshin Khan",
+      addressLocality: "Dhaka",
+      postalCode: "1230",
+      addressCountry: "BD",
+    },
+    telephone: "+8801793560466",
+    identifier: [
+      { "@type": "PropertyValue", propertyID: "EIIN", value: "137368" },
+      { "@type": "PropertyValue", propertyID: "School Code", value: "1417" },
+      { "@type": "PropertyValue", propertyID: "College Code", value: "1290" },
+    ],
+  };
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(organization).replace(/</g, "\\u003c") }} />
     <LandingExperience
       locale={locale}
       alumni={alumniResult.status === "fulfilled" ? alumniResult.value : []}
@@ -52,5 +74,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       notices={noticesResult.status === "fulfilled" ? noticesResult.value : []}
       noticesUnavailable={noticesResult.status === "rejected"}
     />
+    </>
   );
 }

@@ -136,7 +136,11 @@ const nextConfig = {
 
   images: {
     // Add the eventual blob/CDN storage domain here when configured.
-    remotePatterns: [],
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      { protocol: "https", hostname: "update.kcmsc.edu.bd", pathname: "/uploads/**" },
+      { protocol: "https", hostname: "kcmsc.edu.bd", pathname: "/uploads/**" },
+    ],
   },
 };
 
