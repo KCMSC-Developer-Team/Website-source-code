@@ -318,14 +318,6 @@ export function Navbar({ locale }: { locale: Locale }) {
           ),
         },
         {
-          href: "downloads",
-          label: text("Downloads & Resources", "ডাউনলোড ও রিসোর্স"),
-          description: text(
-            "Find useful forms and school documents.",
-            "প্রয়োজনীয় ফর্ম ও স্কুলের নথি খুঁজুন।",
-          ),
-        },
-        {
           href: "help",
           label: text("Help Center / FAQs", "সহায়তা কেন্দ্র / সাধারণ প্রশ্ন"),
           description: text(
