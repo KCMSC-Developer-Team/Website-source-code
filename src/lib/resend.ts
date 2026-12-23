@@ -336,7 +336,7 @@ export async function sendAdminInvitationEmail(
     `Accept your invitation: ${inviteUrl.toString()}`,
     `This invitation expires on ${expiry} (Bangladesh time).`,
     "If you were not expecting this email, you can ignore it.",
-  ].join("\\n\\n");
+  ].join("\n\n");
 
   await resendRequest<{ id: string }>("/emails", {
     method: "POST",
