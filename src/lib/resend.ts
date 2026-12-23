@@ -292,6 +292,64 @@ function buildSubscriptionConfirmation(email: string) {
   return { html, text, unsubscribeUrl };
 }
 
+export async function sendAdminInvitationEmail(
+  email: string,
+  invitationUrl: string,
+  expiresAt: Date,
+) {
+  const from = process.env.RESEND_FROM_EMAIL?.trim();
+  if (!from) throw new Error("RESEND_FROM_EMAIL is not configured.");
+
+  const appUrl = getPublicAppUrl();
+  const inviteUrl = new URL(invitationUrl);
+  if (inviteUrl.origin !== appUrl.origin || inviteUrl.protocol !== "https:") {
+    throw new Error("Administrator invitation URL must use the configured HTTPS application origin.");
+  }
+
+  const safeEmail = escapeHtml(email);
+  const safeUrl = escapeHtml(inviteUrl.toString());
+  const expiry = expiresAt.toLocaleString("en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Asia/Dhaka",
+  });
+  const html = `
+    <div style="margin:0;background:#f1f4f1;padding:24px 12px;font-family:Arial,sans-serif;color:#24352c">
+      <div style="max-width:600px;margin:0 auto;border:1px solid #dce5dc;border-radius:10px;background:#fff;overflow:hidden">
+        ${buildEmailHeader("Administrator account invitation")}
+        <div style="padding:28px">
+          <p style="margin:0 0 10px;color:#176b45;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase">Account invitation</p>
+          <h1 style="margin:0 0 14px;color:#173c2e;font-size:25px;line-height:1.35">You’re invited to KCMSC Administration</h1>
+          <p style="margin:0;color:#53645a;font-size:15px;line-height:1.8">An existing administrator has invited <strong>${safeEmail}</strong> to join the K C Model School &amp; College administration team.</p>
+          <p style="margin:14px 0 0;color:#53645a;font-size:15px;line-height:1.8">Use the secure link below to choose your name and set a password. This link can only be used once.</p>
+          <p style="margin:24px 0">
+            <a href="${safeUrl}" style="display:inline-block;border-radius:6px;background:#176b45;padding:13px 20px;color:#fff;font-size:14px;font-weight:bold;text-decoration:none">Accept invitation</a>
+          </p>
+          <p style="margin:0;color:#718078;font-size:12px;line-height:1.7">This invitation expires on ${escapeHtml(expiry)} (Bangladesh time). If you were not expecting this email, you can ignore it.</p>
+        </div>
+        <div style="border-top:1px solid #e2e8e2;padding:16px 28px;color:#718078;font-size:12px">K C Model School &amp; College · Administration</div>
+      </div>
+    </div>`;
+  const text = [
+    "You’re invited to KCMSC Administration",
+    `An administrator invited ${email} to join the K C Model School & College administration team.`,
+    `Accept your invitation: ${inviteUrl.toString()}`,
+    `This invitation expires on ${expiry} (Bangladesh time).`,
+    "If you were not expecting this email, you can ignore it.",
+  ].join("\\n\\n");
+
+  await resendRequest<{ id: string }>("/emails", {
+    method: "POST",
+    body: {
+      from,
+      to: [email],
+      subject: "Administrator invitation | K C Model School & College",
+      html,
+      text,
+    },
+  });
+}
+
 export async function sendSubscriptionConfirmation(email: string) {
   const from = process.env.RESEND_FROM_EMAIL?.trim();
   if (!from) throw new Error("RESEND_FROM_EMAIL is not configured.");
