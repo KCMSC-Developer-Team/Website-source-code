@@ -11,6 +11,7 @@ import {
   FiChevronRight,
   FiExternalLink,
   FiGrid,
+  FiDownload,
   FiHelpCircle,
   FiImage,
   FiMaximize2,
@@ -36,6 +37,7 @@ const NAV_GROUPS = [
     label: "Content management",
     items: [
       { href: "/admin/notices", label: "Notices & news", icon: FiBell },
+      { href: "/admin/downloads", label: "Downloads", icon: FiDownload },
       { href: "/admin/events", label: "Events", icon: FiCalendar },
       { href: "/admin/galleries", label: "Galleries", icon: FiImage },
       { href: "/admin/alumni", label: "Alumni messages", icon: FiMessageSquare },

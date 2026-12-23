@@ -54,6 +54,25 @@ model Notice {
   updatedAt   DateTime  @updatedAt
 }
 
+model Download {
+  id          String   @id @default(cuid())
+  titleEn     String
+  titleBn     String
+  descriptionEn String? @db.Text
+  descriptionBn String? @db.Text
+  categoryEn  String?
+  categoryBn  String?
+  storedName  String   @unique
+  originalName String
+  mimeType    String
+  sizeBytes   Int
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([isPublished, createdAt])
+}
+
 model Event {
   id            String    @id @default(cuid())
   titleEn       String

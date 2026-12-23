@@ -310,6 +310,14 @@ export function Navbar({ locale }: { locale: Locale }) {
           ),
         },
         {
+          href: "downloads",
+          label: text("Downloads", "ডাউনলোড"),
+          description: text(
+            "Download forms, documents and useful school resources.",
+            "ফরম, নথি ও প্রয়োজনীয় স্কুল রিসোর্স ডাউনলোড করুন।",
+          ),
+        },
+        {
           href: "blog",
           label: text("KCMSC Blog", "KCMSC ব্লগ"),
           description: text(
