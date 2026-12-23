@@ -24,7 +24,7 @@ export default async function AdministratorsPage({ searchParams }: { searchParam
       {(await searchParams).reset ? <div className="mt-6 rounded-[12px] border border-[#176b45]/20 bg-[#176b45]/5 px-4 py-3 text-sm text-[#176b45]">Password reset successfully. Give the new temporary password to the administrator.</div> : null}
 
       <section className="mt-7 rounded-2xl border border-[#d9d8cf] bg-[#fffdf8] p-6">
-        <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#176b45]">Create account</p><h2 className="mt-1 font-heading text-xl text-[#124c36]">New administrator</h2>
+        <p className="text-[12px] font-medium uppercase tracking-[0.16em] text-[#176b45]">Invite a team member</p><h2 className="mt-1 font-heading text-xl text-[#124c36]">New administrator invitation</h2>
         <form action={createAdminAction} className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="sm:col-span-2"><span className="text-xs font-medium text-[#4f5751]">Email address</span><input name="email" type="email" required autoComplete="email" placeholder="name@gmail.com or name@kcmsc.edu.bd" className="mt-2 w-full rounded-lg border border-[#d9d8cf] bg-white px-3.5 py-3 text-sm outline-none focus:border-[#176b45]" /></label>
           <p className="text-xs leading-5 text-[#69716b] sm:col-span-2">No institutional email is required. The recipient will set their own name and password using the invitation link.</p>
