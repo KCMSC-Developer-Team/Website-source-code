@@ -3,7 +3,7 @@ export const dynamic = "force-dynamic";
 import type { Metadata } from "next";
 import { Providers } from "./providers";
 import "./admin.css";
-import "./admin-modern.css";
+import "./admin-print.css";
 
 export const metadata: Metadata = {
   title: "KCMSC Admin",
