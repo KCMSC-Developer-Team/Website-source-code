@@ -18,8 +18,8 @@ const downloadSchema = z.object({
   categoryEn: z.string().max(80).nullable(),
   categoryBn: z.string().max(80).nullable(),
   storedName: z.string().regex(/^[a-f0-9-]+\.(pdf|doc|docx|xls|xlsx|ppt|pptx|csv|txt|zip)$/i),
-  originalName: z.string().min(1).max(180),
-  mimeType: z.string().min(1).max(120),
+  originalName: z.string().min(1).max(180).refine((name) => !/[\\/\u0000-\u001f]/.test(name), "Invalid file name"),
+  mimeType: z.enum(["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "text/csv", "text/plain", "application/zip"]),
   sizeBytes: z.number().int().positive().max(25 * 1024 * 1024),
   isPublished: z.boolean(),
 });
@@ -75,7 +75,7 @@ export async function updateDownloadAction(id: string, formData: FormData) {
   const actor = await requireAdmin();
   const data = parseForm(formData);
   const existing = await prisma.download.findUniqueOrThrow({ where: { id } });
-  const updated = await prisma.download.update({ where: { id }, data });
+  await prisma.download.update({ where: { id }, data });
   if (existing.storedName !== data.storedName) {
     await removeStoredFile(existing.storedName);
   }
