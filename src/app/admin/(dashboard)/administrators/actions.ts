@@ -4,50 +4,63 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireAdmin, getCurrentAdmin } from "@/lib/session";
-import { hashPassword } from "@/lib/password";
+import { hashPassword, verifyPassword } from "@/lib/password";
 import { validatePassword } from "@/lib/password-policy";
 import { canDeleteAccount } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
+import { createInvitation } from "@/lib/invitation";
+import { sendAdminInvitationEmail } from "@/lib/resend";
 
 function validEmail(value: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-function validAdminEmail(value: string) {
-  return validEmail(value) && value.toLowerCase().endsWith("@kcmsc.edu.bd");
-}
 
 export async function createAdminAction(formData: FormData) {
   const actor = await requireAdmin();
-  const name = String(formData.get("name") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const password = String(formData.get("password") ?? "");
-  const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
-  if (!name) redirect("/admin/administrators?error=invalid_name");
-  if (!validAdminEmail(email)) redirect("/admin/administrators?error=invalid_admin_email");
-  const passwordIssue = validatePassword(password, email);
-  if (passwordIssue) redirect("/admin/administrators?error=weak_password");
-  if (password !== confirmPassword) redirect("/admin/administrators?error=password_mismatch");
-
+  if (!validEmail(email)) redirect("/admin/administrators?error=invalid_email");
   if (await prisma.user.findUnique({ where: { email } })) {
     redirect("/admin/administrators?error=already_exists");
   }
 
-  const user = await prisma.user.create({
-    data: { name, email, passwordHash: await hashPassword(password), role: "ADMIN" }
+  const invitation = await createInvitation({
+    email,
+    role: "ADMIN",
+    createdById: actor.id,
   });
+  const inviteUrl = new URL(
+    `/admin/accept-invite?token=${encodeURIComponent(invitation.rawToken)}`,
+    process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://update.kcmsc.edu.bd",
+  ).toString();
+
+  try {
+    await sendAdminInvitationEmail(email, inviteUrl, invitation.expiresAt);
+  } catch (error) {
+    await prisma.accountInvitation.updateMany({
+      where: {
+        email,
+        role: "ADMIN",
+        acceptedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      data: { expiresAt: new Date() },
+    });
+    console.error("Administrator invitation email failed.", error);
+    redirect("/admin/administrators?error=invitation_email_failed");
+  }
 
   await logAudit({
     userId: actor.id,
     actorLabel: actor.email,
-    action: "CREATE_ADMIN",
-    targetType: "User",
-    targetId: `${user.id} (${user.email})`
+    action: "INVITE_ADMIN",
+    targetType: "AccountInvitation",
+    targetId: email,
   });
 
   revalidatePath("/admin/administrators");
-  redirect("/admin/administrators?created=admin");
+  redirect("/admin/administrators?invited=admin");
 }
 
 export async function changeOwnAdminPasswordAction(formData: FormData) {
@@ -55,7 +68,6 @@ export async function changeOwnAdminPasswordAction(formData: FormData) {
   const currentPassword = String(formData.get("currentPassword") ?? "");
   const password = String(formData.get("password") ?? "");
   const confirmPassword = String(formData.get("confirmPassword") ?? "");
-  const { verifyPassword } = await import("@/lib/password");
 
   const target = await prisma.user.findUnique({ where: { id: actor.id } });
   if (!target) redirect("/admin/settings?error=not_found");
