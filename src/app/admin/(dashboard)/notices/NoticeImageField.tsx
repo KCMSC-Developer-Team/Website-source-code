@@ -93,7 +93,7 @@ export function NoticeImageField({ defaultUrls = [] }: { defaultUrls?: string[] 
         multiple
         disabled={uploading || urls.length >= MAX_IMAGES}
         onChange={handleSelect}
-        className="mt-3 block w-full text-sm text-ink file:mr-3 file:rounded-full file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-primary-dark disabled:opacity-50"
+        className="mt-3 block w-full text-sm text-ink file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-primary-dark disabled:opacity-50"
       />
 
       {uploading ? <p className="mt-2 text-xs text-ink-muted">Optimising and uploading…</p> : null}

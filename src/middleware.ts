@@ -120,6 +120,7 @@ export async function middleware(request: NextRequest) {
       "/admin/galleries",
       "/admin/site-popup",
       "/admin/complaints",
+      "/admin/downloads",
     ];
 
     if (

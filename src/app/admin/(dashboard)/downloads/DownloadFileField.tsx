@@ -44,7 +44,7 @@ export function DownloadFileField({ initialFile }: { initialFile?: UploadedFile 
   }
 
   return (
-    <section className="rounded-xl border border-border bg-white p-4">
+    <section className="ad-card ad-card-body">
       <div>
         <h2 className="text-sm font-semibold text-ink">Download file</h2>
         <p className="mt-1 text-xs leading-5 text-ink-muted">
@@ -64,7 +64,7 @@ export function DownloadFileField({ initialFile }: { initialFile?: UploadedFile 
       <input type="hidden" name="mimeType" value={uploaded?.mimeType ?? ""} />
       <input type="hidden" name="sizeBytes" value={uploaded?.sizeBytes ?? ""} />
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <label className="inline-flex cursor-pointer items-center rounded-full border border-border px-4 py-2 text-sm font-medium text-ink hover:bg-[#f7f8f5]">
+        <label className="ad-btn cursor-pointer">
           {uploaded ? "Replace file" : "Choose file"}
           <input
             type="file"

@@ -11,8 +11,8 @@ export default async function DashboardOverviewPage() {
   const user = await requireAdmin();
   const [
     teachers, notices, alumni, careers, careerApplications, helpArticles,
-    pendingBlogApplications, administrators, clubs, facilities, achievements,
-    bloggerProfiles, blogArticles, events, galleries, newComplaints,
+    pendingBlogApplications, administrators,
+    bloggerProfiles, blogArticles, events, galleries, newComplaints, downloads,
   ] = await Promise.all([
     prisma.teacherProfile.count(),
     prisma.notice.count(),
@@ -22,14 +22,12 @@ export default async function DashboardOverviewPage() {
     prisma.helpArticle.count(),
     prisma.blogApplication.count({ where: { status: "PENDING" } }),
     prisma.user.count({ where: { role: "ADMIN" } }),
-    prisma.club.count(),
-    prisma.facility.count(),
-    prisma.achievement.count(),
     prisma.bloggerProfile.count(),
     prisma.blogArticle.count(),
     prisma.event.count(),
     prisma.gallery.count(),
     prisma.complaint.count({ where: { status: "NEW", isArchived: false } }),
+    prisma.download.count(),
   ]);
 
   const name = user.name?.trim() || user.email?.split("@")[0] || "Administrator";
@@ -37,7 +35,7 @@ export default async function DashboardOverviewPage() {
   const attention = [
     { label: "New complaints", hint: "Anonymous reports awaiting review", value: newComplaints, href: "/admin/complaints?status=NEW" },
     { label: "Writer applications", hint: "Blog writer requests to approve or reject", value: pendingBlogApplications, href: "/admin/blog/applications" },
-    { label: "Career applications", hint: "Applications received for vacancies", value: careerApplications, href: "/admin/careers" },
+    { label: "Career applications", hint: "No review screen in this panel yet", value: careerApplications },
   ];
 
   const shortcuts = [
@@ -49,6 +47,7 @@ export default async function DashboardOverviewPage() {
 
   const content: { label: string; value: number; href?: string }[] = [
     { label: "Notices & news", value: notices, href: "/admin/notices" },
+    { label: "Downloads", value: downloads, href: "/admin/downloads" },
     { label: "Events", value: events, href: "/admin/events" },
     { label: "Galleries", value: galleries, href: "/admin/galleries" },
     { label: "Help articles", value: helpArticles, href: "/admin/help" },
@@ -58,9 +57,6 @@ export default async function DashboardOverviewPage() {
     { label: "Teachers & faculty", value: teachers, href: "/admin/teachers" },
     { label: "Vacancies", value: careers, href: "/admin/careers" },
     { label: "Administrators", value: administrators, href: "/admin/administrators" },
-    { label: "Clubs", value: clubs },
-    { label: "Facilities", value: facilities },
-    { label: "Achievements", value: achievements },
   ];
 
   return (
@@ -68,13 +64,20 @@ export default async function DashboardOverviewPage() {
       <PageHeader title="Dashboard" description={`Welcome back, ${name}.`} />
 
       <section className="ad-tiles" aria-label="Needs your attention">
-        {attention.map((item) => (
-          <Link key={item.label} href={item.href} className={`ad-tile${item.value > 0 ? " is-alert" : ""}`}>
-            <strong>{item.value.toLocaleString()}</strong>
-            <span>{item.label}</span>
-            <small>{item.hint}</small>
-          </Link>
-        ))}
+        {attention.map((item) => {
+          const body = (
+            <>
+              <strong>{item.value.toLocaleString()}</strong>
+              <span>{item.label}</span>
+              <small>{item.hint}</small>
+            </>
+          );
+          return item.href ? (
+            <Link key={item.label} href={item.href} className={`ad-tile${item.value > 0 ? " is-alert" : ""}`}>{body}</Link>
+          ) : (
+            <div key={item.label} className="ad-tile">{body}</div>
+          );
+        })}
       </section>
 
       <Card title="Create">

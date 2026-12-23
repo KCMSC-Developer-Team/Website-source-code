@@ -1,3 +1,4 @@
+import { Card } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { DownloadFileField } from "./DownloadFileField";
 
@@ -23,53 +24,51 @@ export function DownloadForm({
   defaults?: DownloadDefaults;
 }) {
   return (
-    <form action={action} className="max-w-3xl space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-ink">Title (English)</label>
-          <input name="titleEn" required maxLength={180} defaultValue={defaults?.titleEn ?? ""} className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm" />
+    <form action={action} className="ad-form">
+      <Card title="Details">
+        <div className="ad-fields">
+          <label className="ad-field">
+            Title (English)
+            <input name="titleEn" required maxLength={180} defaultValue={defaults?.titleEn ?? ""} />
+          </label>
+          <label className="ad-field">
+            Title (বাংলা)
+            <input name="titleBn" className="font-bangla" required maxLength={180} defaultValue={defaults?.titleBn ?? ""} />
+          </label>
+          <label className="ad-field">
+            Description (English)
+            <textarea name="descriptionEn" rows={4} maxLength={2000} defaultValue={defaults?.descriptionEn ?? ""} />
+          </label>
+          <label className="ad-field">
+            Description (বাংলা)
+            <textarea name="descriptionBn" className="font-bangla" rows={4} maxLength={2000} defaultValue={defaults?.descriptionBn ?? ""} />
+          </label>
+          <label className="ad-field">
+            Category (English)
+            <input name="categoryEn" maxLength={80} defaultValue={defaults?.categoryEn ?? ""} placeholder="e.g. Admission forms" />
+          </label>
+          <label className="ad-field">
+            Category (বাংলা)
+            <input name="categoryBn" className="font-bangla" maxLength={80} defaultValue={defaults?.categoryBn ?? ""} placeholder="যেমন: ভর্তি ফরম" />
+          </label>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-ink">Title (বাংলা)</label>
-          <input name="titleBn" required maxLength={180} defaultValue={defaults?.titleBn ?? ""} className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm font-bangla" />
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-ink">Description (English)</label>
-          <textarea name="descriptionEn" rows={4} maxLength={2000} defaultValue={defaults?.descriptionEn ?? ""} className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-ink">Description (বাংলা)</label>
-          <textarea name="descriptionBn" rows={4} maxLength={2000} defaultValue={defaults?.descriptionBn ?? ""} className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm font-bangla" />
-        </div>
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-ink">Category (English)</label>
-          <input name="categoryEn" maxLength={80} defaultValue={defaults?.categoryEn ?? ""} placeholder="e.g. Admission forms" className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-ink">Category (বাংলা)</label>
-          <input name="categoryBn" maxLength={80} defaultValue={defaults?.categoryBn ?? ""} placeholder="যেমন: ভর্তি ফরম" className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm font-bangla" />
-        </div>
-      </div>
-
+      </Card>
       <DownloadFileField initialFile={defaults ? {
         storedName: defaults.storedName,
         originalName: defaults.originalName,
         mimeType: defaults.mimeType,
         sizeBytes: defaults.sizeBytes,
       } : undefined} />
-
-      <label className="flex items-center gap-2 text-sm text-ink">
-        <input type="checkbox" name="isPublished" defaultChecked={defaults?.isPublished ?? false} />
-        Published (visible on the public downloads page)
-      </label>
-
-      <SubmitButton label="Save download" pendingLabel="Saving…" />
+      <Card title="Publishing">
+        <div className="ad-fields">
+          <label className="ad-check is-wide">
+            <input type="checkbox" name="isPublished" defaultChecked={defaults?.isPublished ?? false} /> Published on the public downloads page
+          </label>
+        </div>
+      </Card>
+      <div className="ad-form-actions">
+        <SubmitButton label="Save download" pendingLabel="Saving…" />
+      </div>
     </form>
   );
 }
