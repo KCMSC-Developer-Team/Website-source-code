@@ -75,7 +75,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       storedName,
-      originalName: file.name.replace(/[\\/\\\\\u0000-\u001f]/g, "_").slice(0, 180),
+      originalName: file.name.replaceAll("/", "_").replaceAll("\\\\", "_").replace(/[\\u0000-\\u001f]/g, "_").slice(0, 180),
       mimeType,
       sizeBytes: bytes.byteLength,
     });
