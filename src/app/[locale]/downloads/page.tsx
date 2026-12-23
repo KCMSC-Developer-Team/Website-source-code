@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   });
 }
 
-function formatSize(bytes: number, locale: Locale) {
+function formatSize(bytes: number) {
   const value = bytes < 1024 * 1024
     ? `${Math.max(1, Math.round(bytes / 1024))} KB`
     : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
@@ -93,7 +93,7 @@ export default async function DownloadsPage({ params }: { params: Promise<{ loca
                   </div>
                   {description ? <p className="mt-3 text-sm leading-6 text-[#647168]">{description}</p> : null}
                   <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-5">
-                    <span className="text-xs text-[#778178]">{formatSize(item.sizeBytes, locale)}</span>
+                    <span className="text-xs text-[#778178]">{formatSize(item.sizeBytes)}</span>
                     <a href={`/api/downloads/${item.id}`} className="inline-flex items-center gap-2 rounded-full bg-[#176b45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#124c36] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]">
                       {isBn ? "ডাউনলোড করুন" : "Download"}
                       <span aria-hidden="true">↓</span>
