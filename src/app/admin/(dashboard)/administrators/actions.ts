@@ -128,7 +128,7 @@ export async function getAdministratorsData() {
     prisma.auditLog.findMany({
       where: {
         OR: [
-          { action: { in: ["CREATE_ADMIN", "SELF_DELETE_ADMIN", "CHANGE_OWN_PASSWORD"] } },
+          { action: { in: ["CREATE_ADMIN", "INVITE_ADMIN", "SELF_DELETE_ADMIN", "CHANGE_OWN_PASSWORD"] } },
           { action: { startsWith: "RESET_" } },
         ],
       },
