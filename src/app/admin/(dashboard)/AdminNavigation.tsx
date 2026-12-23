@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
-  FiAward,
   FiBell,
   FiBookOpen,
   FiBriefcase,
@@ -58,9 +57,6 @@ const NAV_GROUPS = [
     label: "School operations",
     items: [
       { href: "/admin/careers", label: "Careers", icon: FiBriefcase },
-      { href: "/admin/clubs", label: "Clubs", icon: FiUsers },
-      { href: "/admin/facilities", label: "Facilities", icon: FiGrid },
-      { href: "/admin/achievements", label: "Achievements", icon: FiAward },
     ],
   },
   {
