@@ -18,10 +18,27 @@ const downloadSchema = z.object({
   categoryEn: z.string().max(80).nullable(),
   categoryBn: z.string().max(80).nullable(),
   storedName: z.string().regex(/^[a-f0-9-]+\.(pdf|doc|docx|xls|xlsx|ppt|pptx|csv|txt|zip)$/i),
-  originalName: z.string().min(1).max(180).refine((name) => !/[\\/\u0000-\u001f]/.test(name), "Invalid file name"),
+  originalName: z.string().min(1).max(180).refine((name) => Array.from(name).every((character) => { const code = character.charCodeAt(0); return code >= 32 && code !== 47 && code !== 92; }), "Invalid file name"),
   mimeType: z.enum(["application/pdf", "application/msword", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.ms-excel", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.ms-powerpoint", "application/vnd.openxmlformats-officedocument.presentationml.presentation", "text/csv", "text/plain", "application/zip"]),
   sizeBytes: z.number().int().positive().max(25 * 1024 * 1024),
   isPublished: z.boolean(),
+}).superRefine((data, ctx) => {
+  const extension = data.storedName.slice(data.storedName.lastIndexOf(".")).toLowerCase();
+  const expectedTypes: Record<string, string> = {
+    ".pdf": "application/pdf",
+    ".doc": "application/msword",
+    ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ".xls": "application/vnd.ms-excel",
+    ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ".ppt": "application/vnd.ms-powerpoint",
+    ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    ".csv": "text/csv",
+    ".txt": "text/plain",
+    ".zip": "application/zip",
+  };
+  if (expectedTypes[extension] !== data.mimeType) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["mimeType"], message: "File type does not match its extension." });
+  }
 });
 
 function parseForm(formData: FormData) {
