@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PageHeader } from "@/components/admin/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Cropper, { type Area } from "react-easy-crop";
@@ -64,8 +65,8 @@ type TeacherForm = {
 type TextFieldKey = Exclude<keyof TeacherForm, "isPublished">;
 
 const inputClass =
-  "w-full rounded-lg border border-[#d9d8cf] bg-white px-3 py-2.5 text-sm text-[#242824] outline-none focus:border-[#176b45]";
-const labelClass = "mb-1.5 block text-xs font-medium text-[#59615b]";
+  "w-full rounded-lg border border-[#dfe3e8] bg-white px-3 py-2.5 text-sm text-[#1d2630] outline-none focus:border-[#176b45]";
+const labelClass = "mb-1.5 block text-xs font-medium text-[#4d5a66]";
 
 const initialForm: TeacherForm = {
   staffId: "",
@@ -145,7 +146,7 @@ export default function TeachersAdmin({
 }) {
   const router = useRouter();
   const [teachers, setTeachers] = useState<Teacher[]>(initialTeachers);
-  const [tab, setTab] = useState<"manual" | "import">("manual");
+  const [tab, setTab] = useState<"manual" | "import" | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [editId, setEditId] = useState<string | null>(null);
@@ -655,44 +656,22 @@ export default function TeachersAdmin({
   }
 
   return (
-    <div className="max-w-[1280px]">
-      <header className="flex flex-col gap-3 border-b border-[#d9d8cf] pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[12px] font-medium uppercase tracking-[.2em] text-[#176b45]">
-            People management
-          </p>
-          <h1 className="mt-2 font-heading text-3xl text-[#124c36]">
-            Teachers &amp; faculty
-          </h1>
-          <p className="mt-2 text-sm text-[#69716b]">
-            Manage staff records, subject assignments, accounts and public
-            profiles.
-          </p>
-        </div>
-        <span className="rounded-full bg-[#efeee7] px-3 py-1.5 text-xs text-[#176b45]">
-          {total} records
-        </span>
-      </header>
-
-      <div className="mt-6 flex gap-2">
-        <button
-          type="button"
-          onClick={() => setTab("manual")}
-          className={`rounded-lg px-4 py-2 text-sm ${tab === "manual" ? "bg-[#176b45] text-white" : "border border-[#d9d8cf] bg-white text-[#59615b]"}`}
-        >
-          Add manually
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab("import")}
-          className={`rounded-lg px-4 py-2 text-sm ${tab === "import" ? "bg-[#176b45] text-white" : "border border-[#d9d8cf] bg-white text-[#59615b]"}`}
-        >
-          Bulk import Excel/CSV
-        </button>
-      </div>
+    <div className="ad-page">
+      <PageHeader
+        title="Teachers & faculty"
+        description={`${total} records. Manage staff accounts and public profiles.`}
+        actions={tab ? (
+          <button type="button" className="ad-btn" onClick={() => { resetForm(); setTab(null); }}>Close form</button>
+        ) : (
+          <>
+            <button type="button" className="ad-btn" onClick={() => setTab("import")}>Import Excel/CSV</button>
+            <button type="button" className="ad-btn is-primary" onClick={() => setTab("manual")}>Add teacher</button>
+          </>
+        )}
+      />
 
       {message && (
-        <div className="mt-4 rounded-lg border border-[#d9d8cf] bg-[#fffdf8] p-3 text-sm text-[#354b3d]">
+        <div className="ad-alert" role="status">
           {message}
         </div>
       )}
@@ -700,12 +679,12 @@ export default function TeachersAdmin({
       {tab === "manual" ? (
         <form
           onSubmit={submit}
-          className="mt-5 rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5 sm:p-7"
+          className="ad-card ad-card-body"
         >
-          <h2 className="font-heading text-xl text-[#124c36]">
+          <h2 className="text-base font-bold text-[#1d2630]">
             {editId ? "Edit teacher" : "New teacher account"}
           </h2>
-          <p className="mt-1 text-xs leading-5 text-[#69716b]">
+          <p className="mt-1 text-xs leading-5 text-[#667380]">
             Account is created automatically. Initial password equals the
             Employee ID and must be changed after first login.
           </p>
@@ -752,7 +731,7 @@ export default function TeachersAdmin({
             </label>
           </div>
 
-          <div className="mt-4 rounded-lg border border-[#d9d8cf] bg-white p-4 sm:max-w-xl">
+          <div className="mt-4 rounded-lg border border-[#dfe3e8] bg-white p-4 sm:max-w-xl">
             <span className={labelClass}>Profile photo</span>
             <input
               ref={photoInput}
@@ -764,16 +743,16 @@ export default function TeachersAdmin({
             />
             <div className="flex flex-wrap items-center gap-4">
               {photoPreview || form.photoUrl ? (
-                <img src={photoPreview || form.photoUrl} alt="Teacher photo preview" className="h-20 w-20 rounded-full border border-[#d9d8cf] object-cover" />
+                <img src={photoPreview || form.photoUrl} alt="Teacher photo preview" className="h-20 w-20 rounded-full border border-[#dfe3e8] object-cover" />
               ) : (
-                <div className="grid h-20 w-20 place-items-center rounded-full bg-[#efeee7] text-center text-[12px] text-[#69716b]">No photo</div>
+                <div className="grid h-20 w-20 place-items-center rounded-full bg-[#f1f3f5] text-center text-[12px] text-[#667380]">No photo</div>
               )}
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={() => photoInput.current?.click()} className="rounded-lg border border-[#176b45] px-4 py-2 text-sm font-medium text-[#176b45] hover:bg-[#176b45]/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45]">
                   {photoPreview || form.photoUrl ? "Change photo" : "Upload photo"}
                 </button>
                 {photoPreview || form.photoUrl ? <button type="button" onClick={() => { setCroppedPhoto(null); setPhotoPreview(null); setCropSource(null); setForm((current) => ({ ...current, photoUrl: "" })); setMessage("Photo will be removed when you save."); }} className="px-2 py-2 text-sm text-[#8d3b2e] underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45]">Remove photo</button> : null}
-                <span className="text-xs text-[#69716b]">JPG, PNG or WebP · max 8 MB</span>
+                <span className="text-xs text-[#667380]">JPG, PNG or WebP · max 8 MB</span>
               </div>
             </div>
             {croppedPhoto ? <p role="status" className="mt-3 text-xs text-[#176b45]">Cropped photo ready to upload when you save.</p> : null}
@@ -798,7 +777,7 @@ export default function TeachersAdmin({
             ))}
           </div>
 
-          <label className="mt-4 flex items-center gap-2 text-sm text-[#59615b]">
+          <label className="mt-4 flex items-center gap-2 text-sm text-[#4d5a66]">
             <input
               type="checkbox"
               checked={form.isPublished}
@@ -815,26 +794,26 @@ export default function TeachersAdmin({
           <button
             type="submit"
             disabled={busy}
-            className="mt-5 rounded-lg bg-[#176b45] px-5 py-3 text-sm font-medium text-white disabled:opacity-50"
+            className="ad-btn is-primary mt-5"
           >
             {busy ? "Saving…" : editId ? "Save changes" : "Create teacher"}
           </button>
           {editId && (
             <button
               type="button"
-              onClick={resetForm}
-              className="ml-3 rounded-lg border border-[#d9d8cf] px-4 py-3 text-sm"
+              onClick={() => { resetForm(); setTab(null); }}
+              className="ad-btn ml-3 mt-5"
             >
               Cancel edit
             </button>
           )}
         </form>
-      ) : (
-        <div className="mt-5 rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5 sm:p-7">
-          <h2 className="font-heading text-xl text-[#124c36]">
+      ) : tab === "import" ? (
+        <div className="ad-card ad-card-body">
+          <h2 className="text-base font-bold text-[#1d2630]">
             Import teacher spreadsheet
           </h2>
-          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#69716b]">
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-[#667380]">
             Upload the existing workbook. The importer recognises ID No., Name
             and Designation. Wing and subject columns are optional; missing
             values remain unassigned. Existing Employee IDs are updated instead
@@ -857,31 +836,31 @@ export default function TeachersAdmin({
           {busy && (
             <p className="mt-4 text-sm text-[#176b45]">Reading workbook…</p>
           )}
-          <p className="mt-4 text-xs leading-5 text-[#69716b]">
+          <p className="mt-4 text-xs leading-5 text-[#667380]">
             Imported accounts use each Employee ID as the initial password. They
             will be required to change it at first login. Newly imported
             profiles remain unpublished until you publish them.
           </p>
         </div>
-      )}
+      ) : null}
 
-      <section className="mt-8 overflow-hidden rounded-xl border border-[#d9d8cf] bg-[#fffdf8]">
-        <div className="flex flex-col gap-3 border-b border-[#d9d8cf] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <section className="ad-card">
+        <div className="flex flex-col gap-3 border-b border-[#dfe3e8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-heading text-xl text-[#124c36]">
+            <h2 className="text-base font-bold text-[#1d2630]">
               Teacher records
             </h2>
-            <p className="mt-1 text-xs text-[#69716b]">
+            <p className="mt-1 text-xs text-[#667380]">
               Publish controls what appears in the public directory. Inactive
               accounts cannot log in.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          {selectedTeacherIds.length ? <div className="ad-actions">
             <button
               type="button"
               onClick={() => void setSelectedPublished(true)}
               disabled={!selectedTeacherIds.length || publishing || deleting}
-              className="rounded-lg bg-[#176b45] px-4 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="ad-btn is-primary"
             >
               {publishing
                 ? "Updating…"
@@ -891,7 +870,7 @@ export default function TeachersAdmin({
               type="button"
               onClick={() => void setSelectedPublished(false)}
               disabled={!selectedTeacherIds.length || publishing || deleting}
-              className="rounded-lg border border-[#d9d8cf] bg-white px-4 py-2.5 text-sm font-medium text-[#425047] disabled:cursor-not-allowed disabled:opacity-40"
+              className="ad-btn"
             >
               Unpublish selected
             </button>
@@ -899,30 +878,30 @@ export default function TeachersAdmin({
               type="button"
               onClick={() => void deleteSelectedTeachers()}
               disabled={!selectedTeacherIds.length || deleting || publishing}
-              className="rounded-lg border border-[#b84436] bg-white px-4 py-2.5 text-sm font-medium text-[#a43f32] disabled:cursor-not-allowed disabled:opacity-40"
+              className="ad-btn is-danger"
             >
               {deleting
                 ? "Deleting…"
                 : `Delete selected (${selectedTeacherIds.length})`}
             </button>
-          </div>
+          </div> : null}
         </div>
 
-        <form action="/admin/teachers" method="get" className="flex flex-wrap items-end gap-3 border-b border-[#d9d8cf] px-5 py-4">
-          <label className="min-w-[190px] flex-1 text-xs font-medium text-[#59615b]">Search teachers
-            <input name="q" defaultValue={query} placeholder="Name, employee ID, designation, wing or exact subject" className="mt-1 block w-full rounded-lg border border-[#d9d8cf] bg-white px-3 py-2 text-sm text-[#242824] outline-none focus:border-[#176b45] focus-visible:ring-2 focus-visible:ring-[#176b45]" />
+        <form action="/admin/teachers" method="get" className="ad-toolbar border-b border-[#dfe3e8] px-5 py-4">
+          <label className="min-w-[190px] flex-1 text-xs font-medium text-[#4d5a66]">Search teachers
+            <input name="q" defaultValue={query} placeholder="Name, employee ID, designation, wing or exact subject" className="mt-1 block w-full rounded-lg border border-[#dfe3e8] bg-white px-3 py-2 text-sm text-[#1d2630] outline-none focus:border-[#176b45] focus-visible:ring-2 focus-visible:ring-[#176b45]" />
           </label>
-          <label className="text-xs font-medium text-[#59615b]">Teachers per page
-            <select name="pageSize" defaultValue={pageSize} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="mt-1 block rounded-lg border border-[#d9d8cf] bg-white px-3 py-2 text-sm text-[#242824] outline-none focus:border-[#176b45] focus-visible:ring-2 focus-visible:ring-[#176b45]">
+          <label className="text-xs font-medium text-[#4d5a66]">Teachers per page
+            <select name="pageSize" defaultValue={pageSize} onChange={(event) => event.currentTarget.form?.requestSubmit()} className="mt-1 block rounded-lg border border-[#dfe3e8] bg-white px-3 py-2 text-sm text-[#1d2630] outline-none focus:border-[#176b45] focus-visible:ring-2 focus-visible:ring-[#176b45]">
               {[10, 20, 50, 100].map((size) => <option key={size} value={size}>{size} teachers</option>)}
             </select>
           </label>
-          <button type="submit" className="rounded-lg border border-[#d9d8cf] bg-white px-4 py-2 text-sm font-medium text-[#425047] hover:bg-[#efeee7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45]">Search</button>
+          <button type="submit" className="ad-btn">Search</button>
         </form>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-left text-sm">
-            <thead className="bg-[#efeee7] text-[12px] uppercase tracking-wider text-[#69716b]">
+            <thead className="bg-[#f1f3f5] text-[12px] uppercase tracking-wider text-[#667380]">
               <tr>
                 <th className="px-4 py-3">
                   <input
@@ -942,7 +921,7 @@ export default function TeachersAdmin({
                   "Designation",
                   "Account",
                   "Public profile",
-                  "Edit",
+                  "Actions",
                 ].map((heading) => (
                   <th key={heading} className="px-4 py-3 font-medium">
                     {heading}
@@ -950,13 +929,13 @@ export default function TeachersAdmin({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e4e2d9]">
+            <tbody className="divide-y divide-[#e8ebee]">
               {teachers.map((teacher) => (
                 <tr
                   key={teacher.id}
                   className={
                     selectedTeacherIds.includes(teacher.id)
-                      ? "bg-[#fff5f2]"
+                      ? "bg-[#e8f3ec]"
                       : ""
                   }
                 >
@@ -969,8 +948,8 @@ export default function TeachersAdmin({
                     />
                   </td>
                   <td className="px-4 py-3">
-                    <p className="font-medium text-[#242824]">{teacher.name}</p>
-                    <p className="mt-1 text-xs text-[#69716b]">
+                    <p className="font-medium text-[#1d2630]">{teacher.name}</p>
+                    <p className="mt-1 text-xs text-[#667380]">
                       {teacher.highestDegree || "Qualification not added"}
                       {teacher.university ? ` · ${teacher.university}` : ""}
                     </p>
@@ -980,7 +959,7 @@ export default function TeachersAdmin({
                   </td>
                   <td className="px-4 py-3 text-xs">
                     {teacher.wing}
-                    <p className="mt-1 text-[#69716b]">
+                    <p className="mt-1 text-[#667380]">
                       {teacher.subjects.join(", ") || "No subject assigned"}
                     </p>
                   </td>
@@ -998,7 +977,7 @@ export default function TeachersAdmin({
                     <button
                       type="button"
                       onClick={() => void toggle(teacher, "isPublished")}
-                      className={`rounded-full px-2.5 py-1 text-xs ${teacher.isPublished ? "bg-[#e1efe5] text-[#176b45]" : "bg-[#efeee7] text-[#69716b]"}`}
+                      className={`rounded-full px-2.5 py-1 text-xs ${teacher.isPublished ? "bg-[#e1efe5] text-[#176b45]" : "bg-[#f1f3f5] text-[#667380]"}`}
                     >
                       {teacher.isPublished ? "Published" : "Unpublished"}
                     </button>
@@ -1007,9 +986,9 @@ export default function TeachersAdmin({
                     <button
                       type="button"
                       onClick={() => editTeacher(teacher)}
-                      className="text-xs font-medium text-[#176b45] hover:underline"
+                      className="ad-btn"
                     >
-                      Edit record
+                      Edit
                     </button>
                   </td>
                 </tr>
@@ -1018,7 +997,7 @@ export default function TeachersAdmin({
                 <tr>
                   <td
                     colSpan={8}
-                    className="px-4 py-10 text-center text-sm text-[#69716b]"
+                    className="px-4 py-10 text-center text-sm text-[#667380]"
                   >
                     {query ? "No teacher records match this search." : "No teacher records yet."}
                   </td>
@@ -1027,32 +1006,32 @@ export default function TeachersAdmin({
             </tbody>
           </table>
         </div>
-        <div className="flex flex-col gap-3 border-t border-[#d9d8cf] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-[#69716b]">Showing {total ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, total)} of {total} teachers</p>
+        <div className="flex flex-col gap-3 border-t border-[#dfe3e8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-[#667380]">Showing {total ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, total)} of {total} teachers</p>
           <nav aria-label="Teacher list pagination" className="flex flex-wrap items-center gap-1.5">
-            <Link aria-disabled={page <= 1} tabIndex={page <= 1 ? -1 : undefined} href={teacherPageHref(page - 1, pageSize, query)} className={`rounded-lg border border-[#d9d8cf] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] ${page <= 1 ? "pointer-events-none opacity-40" : "hover:bg-[#efeee7]"}`}>Previous</Link>
-            {Array.from({ length: Math.min(pageCount, 7) }, (_, index) => Math.max(1, Math.min(page - 3, pageCount - 6)) + index).map((number) => <Link key={number} href={teacherPageHref(number, pageSize, query)} aria-current={number === page ? "page" : undefined} className={`min-w-9 rounded-lg border px-3 py-2 text-center text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] ${number === page ? "border-[#176b45] bg-[#176b45] text-white" : "border-[#d9d8cf] hover:bg-[#efeee7]"}`}>{number}</Link>)}
-            <span className="px-1 text-xs text-[#69716b]">Page {page} of {pageCount}</span>
-            <Link aria-disabled={page >= pageCount} tabIndex={page >= pageCount ? -1 : undefined} href={teacherPageHref(page + 1, pageSize, query)} className={`rounded-lg border border-[#d9d8cf] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] ${page >= pageCount ? "pointer-events-none opacity-40" : "hover:bg-[#efeee7]"}`}>Next</Link>
+            <Link aria-disabled={page <= 1} tabIndex={page <= 1 ? -1 : undefined} href={teacherPageHref(page - 1, pageSize, query)} className={`rounded-lg border border-[#dfe3e8] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] ${page <= 1 ? "pointer-events-none opacity-40" : "hover:bg-[#f1f3f5]"}`}>Previous</Link>
+            {Array.from({ length: Math.min(pageCount, 7) }, (_, index) => Math.max(1, Math.min(page - 3, pageCount - 6)) + index).map((number) => <Link key={number} href={teacherPageHref(number, pageSize, query)} aria-current={number === page ? "page" : undefined} className={`min-w-9 rounded-lg border px-3 py-2 text-center text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] ${number === page ? "border-[#176b45] bg-[#176b45] text-white" : "border-[#dfe3e8] hover:bg-[#f1f3f5]"}`}>{number}</Link>)}
+            <span className="px-1 text-xs text-[#667380]">Page {page} of {pageCount}</span>
+            <Link aria-disabled={page >= pageCount} tabIndex={page >= pageCount ? -1 : undefined} href={teacherPageHref(page + 1, pageSize, query)} className={`rounded-lg border border-[#dfe3e8] px-3 py-2 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45] ${page >= pageCount ? "pointer-events-none opacity-40" : "hover:bg-[#f1f3f5]"}`}>Next</Link>
           </nav>
         </div>
       </section>
 
       {cropSource && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#17251e]/65 p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="teacher-photo-crop-title">
-          <div className="w-full max-w-2xl rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-4 shadow-xl sm:p-6">
-            <h2 id="teacher-photo-crop-title" className="font-heading text-xl text-[#124c36]">Crop profile photo</h2>
-            <p className="mt-1 text-xs text-[#69716b]">Drag to reposition and adjust zoom. The saved image will be square.</p>
-            <div className="relative mt-4 h-[min(58vh,420px)] overflow-hidden rounded-lg bg-[#242824]">
+          <div className="w-full max-w-2xl rounded-xl border border-[#dfe3e8] bg-[#ffffff] p-4 shadow-xl sm:p-6">
+            <h2 id="teacher-photo-crop-title" className="text-base font-bold text-[#1d2630]">Crop profile photo</h2>
+            <p className="mt-1 text-xs text-[#667380]">Drag to reposition and adjust zoom. The saved image will be square.</p>
+            <div className="relative mt-4 h-[min(58vh,420px)] overflow-hidden rounded-lg bg-[#1d2630]">
               <Cropper image={cropSource} crop={crop} zoom={zoom} aspect={1} showGrid={false} onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={(_, pixels) => setCropPixels(pixels)} />
             </div>
-            <label className="mt-4 block text-xs font-medium text-[#59615b]">Zoom
+            <label className="mt-4 block text-xs font-medium text-[#4d5a66]">Zoom
               <input aria-label="Zoom crop" type="range" min={1} max={3} step={0.05} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} className="mt-2 block w-full accent-[#176b45]" />
             </label>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <button type="button" onClick={() => photoInput.current?.click()} className="text-sm font-medium text-[#176b45] underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45]">Choose a different image</button>
               <div className="flex gap-2">
-                <button type="button" onClick={() => setCropSource(null)} className="rounded-lg border border-[#d9d8cf] px-4 py-2.5 text-sm text-[#59615b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45]">Cancel</button>
+                <button type="button" onClick={() => setCropSource(null)} className="rounded-lg border border-[#dfe3e8] px-4 py-2.5 text-sm text-[#4d5a66] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45]">Cancel</button>
                 <button type="button" onClick={() => void applyPhotoCrop()} disabled={busy || !cropPixels} className="rounded-lg bg-[#176b45] px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#176b45]">{busy ? "Preparing…" : "Apply crop"}</button>
               </div>
             </div>
@@ -1067,19 +1046,19 @@ export default function TeachersAdmin({
           aria-modal="true"
           aria-labelledby="column-mapping-title"
         >
-          <div className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#d9d8cf] bg-[#fffdf8] shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-[#e4e2d9] px-5 py-4 sm:px-7">
+          <div className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-[#dfe3e8] bg-[#ffffff] shadow-2xl">
+            <div className="flex items-start justify-between gap-4 border-b border-[#e8ebee] px-5 py-4 sm:px-7">
               <div>
                 <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-[#176b45]">
                   Step 1 of 2 · Configure import
                 </p>
                 <h2
                   id="column-mapping-title"
-                  className="mt-1 font-heading text-2xl text-[#124c36]"
+                  className="mt-1 text-xl font-bold text-[#1d2630]"
                 >
                   Match spreadsheet columns
                 </h2>
-                <p className="mt-1 text-sm text-[#69716b]">
+                <p className="mt-1 text-sm text-[#667380]">
                   {importPreview.fileName} · {importPreview.rows.length} data
                   rows detected. Review the automatic matches before importing.
                 </p>
@@ -1091,7 +1070,7 @@ export default function TeachersAdmin({
                   setImportPreview(null);
                   setColumnMapping({});
                 }}
-                className="rounded-lg border border-[#d9d8cf] px-3 py-2 text-sm text-[#59615b] disabled:opacity-50"
+                className="rounded-lg border border-[#dfe3e8] px-3 py-2 text-sm text-[#4d5a66] disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1105,7 +1084,7 @@ export default function TeachersAdmin({
                 >
                   <div className="mb-2 flex items-center justify-between gap-3">
                     <div>
-                      <p className="text-sm font-semibold text-[#124c36]">
+                      <p className="text-sm font-semibold text-[#1d2630]">
                         Importing teachers
                       </p>
                       <p className="mt-1 text-xs text-[#596b60]">
@@ -1138,7 +1117,7 @@ export default function TeachersAdmin({
                   </div>
                   <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-[#596b60]">
                     <span>
-                      <strong className="text-[#242824]">
+                      <strong className="text-[#1d2630]">
                         {importProgress.processed}
                       </strong>{" "}
                       / {importProgress.total} processed
@@ -1170,16 +1149,16 @@ export default function TeachersAdmin({
                 <strong>Teacher name</strong>. Columns you don't need can be
                 ignored.
               </div>
-              <div className="overflow-x-auto rounded-lg border border-[#e4e2d9]">
+              <div className="overflow-x-auto rounded-lg border border-[#e8ebee]">
                 <table className="w-full min-w-[760px] text-left text-sm">
-                  <thead className="bg-[#efeee7] text-[12px] uppercase tracking-wider text-[#69716b]">
+                  <thead className="bg-[#f1f3f5] text-[12px] uppercase tracking-wider text-[#667380]">
                     <tr>
                       <th className="px-4 py-3">Source column in your file</th>
                       <th className="px-4 py-3">Assign this column to</th>
                       <th className="px-4 py-3">Sample values</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#e4e2d9]">
+                  <tbody className="divide-y divide-[#e8ebee]">
                     {importPreview.headers.map((header, index) => {
                       const key = `${index}:${header}`;
                       const samples = importPreview.rows
@@ -1188,7 +1167,7 @@ export default function TeachersAdmin({
                         .filter(Boolean);
                       return (
                         <tr key={key}>
-                          <td className="px-4 py-3 font-medium text-[#242824]">
+                          <td className="px-4 py-3 font-medium text-[#1d2630]">
                             {header}
                           </td>
                           <td className="px-4 py-3">
@@ -1209,7 +1188,7 @@ export default function TeachersAdmin({
                               ))}
                             </select>
                           </td>
-                          <td className="max-w-[300px] px-4 py-3 text-xs text-[#69716b]">
+                          <td className="max-w-[300px] px-4 py-3 text-xs text-[#667380]">
                             {samples.length ? (
                               samples.join(" · ")
                             ) : (
@@ -1223,12 +1202,12 @@ export default function TeachersAdmin({
                 </table>
               </div>
               <div className="mt-5">
-                <h3 className="text-sm font-semibold text-[#124c36]">
+                <h3 className="text-sm font-semibold text-[#1d2630]">
                   Preview · first 5 rows after mapping
                 </h3>
-                <div className="mt-2 overflow-x-auto rounded-lg border border-[#e4e2d9]">
+                <div className="mt-2 overflow-x-auto rounded-lg border border-[#e8ebee]">
                   <table className="w-full min-w-[700px] text-left text-xs">
-                    <thead className="bg-[#f5f4ed] text-[#69716b]">
+                    <thead className="bg-[#f7f8fa] text-[#667380]">
                       <tr>
                         {[
                           "Employee ID",
@@ -1243,7 +1222,7 @@ export default function TeachersAdmin({
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#e4e2d9]">
+                    <tbody className="divide-y divide-[#e8ebee]">
                       {importPreview.rows.slice(0, 5).map((cells, rowIndex) => {
                         const val = (field: ImportField) => {
                           const columnIndex = importPreview.headers.findIndex(
@@ -1283,8 +1262,8 @@ export default function TeachersAdmin({
                 </div>
               </div>
             </div>
-            <div className="flex flex-col-reverse gap-2 border-t border-[#e4e2d9] bg-[#f8f7f1] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-              <p className="text-xs text-[#69716b]">
+            <div className="flex flex-col-reverse gap-2 border-t border-[#e8ebee] bg-[#f7f8fa] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7">
+              <p className="text-xs text-[#667380]">
                 Existing Employee IDs will be updated, not duplicated. New
                 profiles remain unpublished.
               </p>
@@ -1296,7 +1275,7 @@ export default function TeachersAdmin({
                     setImportPreview(null);
                     setColumnMapping({});
                   }}
-                  className="rounded-lg border border-[#d9d8cf] bg-white px-4 py-2.5 text-sm disabled:opacity-50"
+                  className="rounded-lg border border-[#dfe3e8] bg-white px-4 py-2.5 text-sm disabled:opacity-50"
                 >
                   Cancel
                 </button>

@@ -39,16 +39,16 @@ export function SitePopupImageField({ defaultUrl = null }: { defaultUrl?: string
 
   return (
     <div>
-      <p className="text-sm font-medium text-[#4f5751]">Poster image</p>
-      <p className="mt-1 text-xs leading-5 text-[#8a918b]">
+      <p className="text-sm font-medium text-[#1d2630]">Poster image</p>
+      <p className="mt-1 text-xs leading-5 text-[#667380]">
         JPG, PNG or WebP. Upload a poster or banner; it is optimised automatically. The pop-up does not appear until an image is set.
       </p>
 
       {url ? (
-        <div className="mt-4 overflow-hidden rounded-xl border border-[#d9d8cf] bg-[#f4f5f1]">
+        <div className="mt-4 overflow-hidden rounded-xl border border-[#dfe3e8] bg-[#f1f3f5]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={url} alt="Current pop-up poster" className="mx-auto max-h-[360px] w-auto max-w-full object-contain" />
-          <div className="flex justify-end border-t border-[#d9d8cf] bg-white px-3 py-2">
+          <div className="flex justify-end border-t border-[#dfe3e8] bg-white px-3 py-2">
             <button
               type="button"
               onClick={() => setUrl(null)}
@@ -67,10 +67,10 @@ export function SitePopupImageField({ defaultUrl = null }: { defaultUrl?: string
         accept="image/jpeg,image/png,image/webp"
         disabled={uploading}
         onChange={handleSelect}
-        className="mt-4 block w-full text-sm text-[#242824] file:mr-3 file:rounded-full file:border-0 file:bg-[#176b45] file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-[#125a39] disabled:opacity-50"
+        className="mt-4 block w-full text-sm text-[#242824] file:mr-3 file:rounded-md file:border-0 file:bg-[#176b45] file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-[#125a39] disabled:opacity-50"
       />
 
-      {uploading ? <p className="mt-2 text-xs text-[#69716b]">Optimising and uploading…</p> : null}
+      {uploading ? <p className="mt-2 text-xs text-[#667380]">Optimising and uploading…</p> : null}
       {error ? <p className="mt-2 text-xs text-[#b14d3b]">{error}</p> : null}
     </div>
   );

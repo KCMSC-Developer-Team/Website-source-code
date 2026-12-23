@@ -1,16 +1,15 @@
 import { adminPageMetadata } from "@/lib/seo";
 import { CareerForm } from "../CareerForm";
 import { createCareerAction } from "../actions";
+import { PageHeader } from "@/components/admin/ui";
 
 export const metadata = adminPageMetadata("New Vacancy | KCMSC Admin", "Create a career vacancy.");
 
 export default function NewCareerPage() {
   return (
-    <div>
-      <h1 className="font-heading text-2xl text-ink">New Vacancy</h1>
-      <div className="mt-6">
-        <CareerForm action={createCareerAction} />
-      </div>
+    <div className="ad-page is-narrow">
+      <PageHeader title="New vacancy" back={{ href: "/admin/careers", label: "All vacancies" }} />
+      <CareerForm action={createCareerAction} />
     </div>
   );
 }

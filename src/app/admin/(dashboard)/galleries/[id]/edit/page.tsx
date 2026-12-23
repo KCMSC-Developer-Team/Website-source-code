@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { GalleryForm } from "../../GalleryForm";
 import { updateGalleryAction } from "../../actions";
+import { PageHeader } from "@/components/admin/ui";
 
 export const metadata = adminPageMetadata("Edit Gallery | KCMSC Admin", "Edit a gallery.");
 
@@ -16,10 +17,8 @@ export default async function EditGalleryPage({ params }: { params: Promise<{ id
 
   const action = updateGalleryAction.bind(null, gallery.id);
   return (
-    <div>
-      <a href="/admin/galleries" className="mb-4 inline-block text-sm text-primary hover:underline">← All galleries</a>
-      <h1 className="font-heading text-2xl text-ink">Edit gallery</h1>
-      <p className="mt-2 mb-6 text-sm text-ink-muted">Changes appear on the public Gallery page once the gallery is published.</p>
+    <div className="ad-page is-narrow">
+      <PageHeader title="Edit gallery" back={{ href: "/admin/galleries", label: "All galleries" }} />
       <GalleryForm action={action} defaults={gallery} />
     </div>
   );

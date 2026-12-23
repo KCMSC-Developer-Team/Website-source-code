@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { AlumniForm } from "../../AlumniForm";
 import { updateAlumniAction } from "../../actions";
+import { PageHeader } from "@/components/admin/ui";
 
 export const metadata = adminPageMetadata("Edit Alumni Message | KCMSC Admin", "Edit an alumni message.");
 
@@ -11,13 +12,10 @@ export default async function EditAlumniPage({ params }: { params: Promise<{ id:
   if (!alumni) notFound();
 
   const action = updateAlumniAction.bind(null, alumni.id);
-
   return (
-    <div>
-      <h1 className="font-heading text-2xl text-ink">Edit alumni message</h1>
-      <div className="mt-6">
-        <AlumniForm action={action} defaults={alumni} />
-      </div>
+    <div className="ad-page is-narrow">
+      <PageHeader title="Edit alumni message" back={{ href: "/admin/alumni", label: "All alumni messages" }} />
+      <AlumniForm action={action} defaults={alumni} />
     </div>
   );
 }

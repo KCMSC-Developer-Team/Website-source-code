@@ -9,6 +9,8 @@ import {
   FiBriefcase,
   FiCalendar,
   FiChevronRight,
+  FiEdit3,
+  FiUserPlus,
   FiExternalLink,
   FiGrid,
   FiDownload,
@@ -34,38 +36,36 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: "Content management",
+    label: "Website",
     items: [
       { href: "/admin/notices", label: "Notices & news", icon: FiBell },
       { href: "/admin/downloads", label: "Downloads", icon: FiDownload },
       { href: "/admin/events", label: "Events", icon: FiCalendar },
       { href: "/admin/galleries", label: "Galleries", icon: FiImage },
-      { href: "/admin/alumni", label: "Alumni messages", icon: FiMessageSquare },
-      { href: "/admin/blog/articles", label: "Blog articles", icon: FiBookOpen },
-      { href: "/admin/help", label: "Help center", icon: FiHelpCircle },
       { href: "/admin/site-popup", label: "Site pop-up", icon: FiMaximize2 },
+      { href: "/admin/help", label: "Help center", icon: FiHelpCircle },
+      { href: "/admin/alumni", label: "Alumni messages", icon: FiMessageSquare },
     ],
   },
   {
-    label: "People",
+    label: "Blog",
+    items: [
+      { href: "/admin/blog/articles", label: "Articles", icon: FiBookOpen },
+      { href: "/admin/blog/applications", label: "Writer applications", icon: FiUserPlus },
+      { href: "/admin/blog/profiles", label: "Writer accounts", icon: FiEdit3 },
+    ],
+  },
+  {
+    label: "Staff & hiring",
     items: [
       { href: "/admin/teachers", label: "Teachers & faculty", icon: FiUserCheck },
-      { href: "/admin/administrators", label: "Administrators", icon: FiUsers },
-      { href: "/admin/blog/applications", label: "Blogger applications", icon: FiBookOpen },
-      { href: "/admin/blog/profiles", label: "Blogger profiles", icon: FiUsers },
-    ],
-  },
-  {
-    label: "School operations",
-    items: [
       { href: "/admin/careers", label: "Careers", icon: FiBriefcase },
+      { href: "/admin/administrators", label: "Administrators", icon: FiUsers },
     ],
-  },
-  {
-    label: "Account",
-    items: [{ href: "/admin/settings", label: "My account", icon: FiSettings }],
   },
 ];
+
+const ACCOUNT_ITEM = { href: "/admin/settings", label: "My account", icon: FiSettings };
 
 function isActive(pathname: string, href: string) {
   return href === "/admin"
@@ -84,7 +84,7 @@ export function AdminNavigation({
   const [open, setOpen] = useState(false);
   const [newComplaintCount, setNewComplaintCount] = useState(initialNewComplaintCount);
   const activeItem =
-    NAV_GROUPS.flatMap((group) => group.items).find((item) =>
+    [...NAV_GROUPS.flatMap((group) => group.items), ACCOUNT_ITEM].find((item) =>
       isActive(pathname, item.href),
     ) ?? NAV_GROUPS[0]!.items[0]!;
 
@@ -129,7 +129,6 @@ export function AdminNavigation({
             <small>Administration</small>
           </span>
         </Link>
-        <span className="admin-brand-tag">CMS</span>
       </div>
 
       <nav className="admin-nav" aria-label="Administration sections">
@@ -152,10 +151,9 @@ export function AdminNavigation({
                     <span>{item.label}</span>
                     {item.href === "/admin/complaints" && newComplaintCount > 0 ? (
                       <span className="admin-nav-badge" aria-label={`${newComplaintCount} new complaints`}>
-                        {newComplaintCount} NEW
+                        {newComplaintCount}
                       </span>
                     ) : null}
-                    {active ? <FiChevronRight aria-hidden="true" className="admin-nav-current" /> : null}
                   </Link>
                 );
               })}
@@ -165,9 +163,18 @@ export function AdminNavigation({
       </nav>
 
       <div className="admin-sidebar-footer">
-        <p>Signed in as</p>
         <strong title={email}>{email}</strong>
-        <SignOutButton />
+        <div className="admin-sidebar-actions">
+          <Link
+            href={ACCOUNT_ITEM.href}
+            onClick={() => setOpen(false)}
+            className={isActive(pathname, ACCOUNT_ITEM.href) ? "is-active" : undefined}
+          >
+            <FiSettings aria-hidden="true" />
+            {ACCOUNT_ITEM.label}
+          </Link>
+          <SignOutButton />
+        </div>
       </div>
     </div>
   );

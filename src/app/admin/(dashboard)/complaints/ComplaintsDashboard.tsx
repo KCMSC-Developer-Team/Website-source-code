@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { Alert, Badge, EmptyState, PageHeader } from "@/components/admin/ui";
 import {
   CATEGORY_LABELS,
   COMPLAINT_CATEGORIES,
@@ -152,66 +153,54 @@ export function ComplaintsDashboard({
     return `/admin/complaints?${pageParams.toString()}`;
   };
 
-  const stats = [
-    ["Total Complaints", summary.total],
-    ["New", summary.new],
-    ["Under Review", summary.underReview],
-    ["Investigating", summary.investigating],
-    ["Resolved", summary.resolved],
-    ["Dismissed", summary.dismissed],
-    ["High / Urgent", summary.urgentHigh],
+  const tabs = [
+    ["", "All", summary.total],
+    ["NEW", "New", summary.new],
+    ["UNDER_REVIEW", "Under review", summary.underReview],
+    ["INVESTIGATING", "Investigating", summary.investigating],
+    ["RESOLVED", "Resolved", summary.resolved],
+    ["DISMISSED", "Dismissed", summary.dismissed],
   ] as const;
 
+  const advancedKeys = ["department", "submittedFrom", "submittedTo", "incidentFrom", "incidentTo", "attachments", "sort", "includeArchived"];
+  const advancedOpen = activeFilters.some(([key]) => advancedKeys.includes(key));
+  const priorityTone = { LOW: undefined, NORMAL: "blue", HIGH: "amber", URGENT: "red" } as const;
+  const statusTone = { NEW: "red", UNDER_REVIEW: "amber", INVESTIGATING: "blue", RESOLVED: "green", DISMISSED: undefined } as const;
+
   return (
-    <div className="complaints-admin">
-      <header className="admin-page-heading">
-        <div>
-          <p className="admin-page-kicker">Confidential case management</p>
-          <h1>Complaints &amp; Reports</h1>
-          <p>Review anonymous submissions, investigate concerns, and maintain an accountable record.</p>
-        </div>
-        <Link href="/admin/complaints?status=NEW" className="complaints-new-link">
-          Review new complaints
-        </Link>
-      </header>
+    <div className="ad-page">
+      <PageHeader
+        title="Complaints & Reports"
+        description={`Confidential anonymous submissions. ${summary.urgentHigh.toLocaleString()} marked high or urgent priority.`}
+        actions={
+          <>
+            <button type="button" className="ad-btn" onClick={exportCsv}>{selectedIds.length ? "Export selected (CSV)" : "Export CSV"}</button>
+            <button type="button" className="ad-btn" onClick={() => openReport("filtered")}>Print all matching</button>
+          </>
+        }
+      />
 
-      <section className="complaints-stats" aria-label="Complaint summary">
-        {stats.map(([label, value]) => (
-          <div key={label} className={label === "New" ? "is-new" : ""}>
-            <span>{label}</span>
-            <strong>{value.toLocaleString()}</strong>
-          </div>
+      {/* Plain links: a full page load keeps the filters and selection in step with the tab. */}
+      <nav className="ad-tabs" aria-label="Complaints by status">
+        {tabs.map(([value, label, count]) => (
+          <a
+            key={label}
+            href={value ? `/admin/complaints?status=${value}` : "/admin/complaints"}
+            aria-current={(filters.status || "") === value ? "page" : undefined}
+          >
+            {label} <Badge tone={value === "NEW" && count > 0 ? "red" : undefined}>{count.toLocaleString()}</Badge>
+          </a>
         ))}
-      </section>
+      </nav>
 
-      <section className="complaints-filter-panel" aria-labelledby="complaints-filter-heading">
-        <div className="complaints-panel-heading">
-          <div>
-            <h2 id="complaints-filter-heading">Find complaints</h2>
-            <p>Filters are applied on the server.</p>
-          </div>
-          <span>{pagination.total.toLocaleString()} result(s)</span>
-        </div>
-        {activeFilters.length ? (
-          <div className="complaints-active-filters" aria-label="Active filters">
-            <strong>Active filters:</strong>
-            {activeFilters.map(([key, value]) => (
-              <span key={key}>
-                {key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase())}: {value}
-              </span>
-            ))}
-          </div>
-        ) : null}
-        <form method="get" className="complaints-filter-grid">
-          <label className="complaints-search">
+      <form key={baseQuery} method="get" className="ad-card ad-filter">
+        {filters.status ? <input type="hidden" name="status" value={filters.status} /> : null}
+        <div className="ad-toolbar">
+          <label className="ad-field is-grow">
             Search
-            <input
-              name="q"
-              defaultValue={filters.q || ""}
-              placeholder="Reference, subject, description, department or people"
-            />
+            <input name="q" defaultValue={filters.q || ""} placeholder="Reference, subject, description, department or people" />
           </label>
-          <label>
+          <label className="ad-field">
             Category
             <select name="category" defaultValue={filters.category || ""}>
               <option value="">All categories</option>
@@ -220,16 +209,7 @@ export function ComplaintsDashboard({
               ))}
             </select>
           </label>
-          <label>
-            Status
-            <select name="status" defaultValue={filters.status || ""}>
-              <option value="">All statuses</option>
-              {COMPLAINT_STATUSES.map((status) => (
-                <option key={status} value={status}>{STATUS_LABELS[status]}</option>
-              ))}
-            </select>
-          </label>
-          <label>
+          <label className="ad-field">
             Priority
             <select name="priority" defaultValue={filters.priority || ""}>
               <option value="">All priorities</option>
@@ -238,71 +218,54 @@ export function ComplaintsDashboard({
               ))}
             </select>
           </label>
-          <label>
-            Department / Location
-            <input name="department" defaultValue={filters.department || ""} />
-          </label>
-          <label>
-            Submitted from
-            <input name="submittedFrom" type="date" defaultValue={filters.submittedFrom || ""} />
-          </label>
-          <label>
-            Submitted to
-            <input name="submittedTo" type="date" defaultValue={filters.submittedTo || ""} />
-          </label>
-          <label>
-            Incident from
-            <input name="incidentFrom" type="date" defaultValue={filters.incidentFrom || ""} />
-          </label>
-          <label>
-            Incident to
-            <input name="incidentTo" type="date" defaultValue={filters.incidentTo || ""} />
-          </label>
-          <label>
-            Attachments
-            <select name="attachments" defaultValue={filters.attachments || ""}>
-              <option value="">Any attachment status</option>
-              <option value="with">With attachments</option>
-              <option value="without">Without attachments</option>
-            </select>
-          </label>
-          <label>
-            Sort
-            <select name="sort" defaultValue={filters.sort || "newest"}>
-              <option value="newest">Newest submissions</option>
-              <option value="oldest">Oldest submissions</option>
-              <option value="incidentNewest">Newest incident dates</option>
-              <option value="incidentOldest">Oldest incident dates</option>
-              <option value="updated">Recently updated</option>
-              <option value="categoryAsc">Category A–Z</option>
-              <option value="categoryDesc">Category Z–A</option>
-              <option value="status">Status</option>
-              <option value="priority">Priority: Urgent first</option>
-            </select>
-          </label>
-          <label className="complaints-checkbox-filter">
-            <input
-              name="includeArchived"
-              type="checkbox"
-              value="true"
-              defaultChecked={filters.includeArchived === "true"}
-            />
-            Include archived
-          </label>
-          <div className="complaints-filter-actions">
-            <button type="submit">Apply filters</button>
-            <Link href="/admin/complaints">Clear all filters</Link>
+          <button type="submit">Search</button>
+          {activeFilters.length ? <Link href="/admin/complaints" className="ad-btn">Clear</Link> : null}
+        </div>
+        <details className="ad-more" open={advancedOpen}>
+          <summary>More filters and sorting</summary>
+          <div className="ad-fields is-three">
+            <label className="ad-field">Department / Location<input name="department" defaultValue={filters.department || ""} /></label>
+            <label className="ad-field">Submitted from<input name="submittedFrom" type="date" defaultValue={filters.submittedFrom || ""} /></label>
+            <label className="ad-field">Submitted to<input name="submittedTo" type="date" defaultValue={filters.submittedTo || ""} /></label>
+            <label className="ad-field">Incident from<input name="incidentFrom" type="date" defaultValue={filters.incidentFrom || ""} /></label>
+            <label className="ad-field">Incident to<input name="incidentTo" type="date" defaultValue={filters.incidentTo || ""} /></label>
+            <label className="ad-field">
+              Attachments
+              <select name="attachments" defaultValue={filters.attachments || ""}>
+                <option value="">Any attachment status</option>
+                <option value="with">With attachments</option>
+                <option value="without">Without attachments</option>
+              </select>
+            </label>
+            <label className="ad-field">
+              Sort
+              <select name="sort" defaultValue={filters.sort || "newest"}>
+                <option value="newest">Newest submissions</option>
+                <option value="oldest">Oldest submissions</option>
+                <option value="incidentNewest">Newest incident dates</option>
+                <option value="incidentOldest">Oldest incident dates</option>
+                <option value="updated">Recently updated</option>
+                <option value="categoryAsc">Category A–Z</option>
+                <option value="categoryDesc">Category Z–A</option>
+                <option value="status">Status</option>
+                <option value="priority">Priority: Urgent first</option>
+              </select>
+            </label>
+            <label className="ad-check">
+              <input name="includeArchived" type="checkbox" value="true" defaultChecked={filters.includeArchived === "true"} />
+              Include archived
+            </label>
           </div>
-        </form>
-      </section>
+        </details>
+      </form>
 
-      <section className="complaints-table-panel">
-        <div className="complaints-bulk-bar">
-          <div>
+      {message ? <Alert>{message}</Alert> : null}
+
+      <section className="ad-card">
+        {selectedIds.length ? (
+          <div className="ad-bulk">
             <strong>{selectedIds.length} selected</strong>
-            <span>Actions apply to the selected records only.</span>
-          </div>
-          <div className="complaints-bulk-controls">
+            <div className="ad-actions">
             <select value={bulkAction} onChange={(event) => {
               const action = event.target.value;
               setBulkAction(action);
@@ -330,79 +293,70 @@ export function ComplaintsDashboard({
                 <option value="false">Restore</option>
               </select>
             )}
-            <button type="button" disabled={busy} onClick={runBulkAction}>Apply</button>
-            <button type="button" onClick={() => openReport("selected")}>Print selected</button>
-            <button type="button" onClick={exportCsv}>Export CSV</button>
+            <button type="button" className="ad-btn is-primary" disabled={busy} onClick={runBulkAction}>Apply</button>
+              <button type="button" className="ad-btn" onClick={() => openReport("selected")}>Print selected</button>
+              <button type="button" className="ad-btn" onClick={() => setSelected(new Set())}>Deselect</button>
+            </div>
           </div>
-        </div>
-        {message ? <p className="complaints-message" role="status">{message}</p> : null}
+        ) : null}
 
-        <div className="complaints-table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>
-                  <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all visible complaints" />
-                </th>
-                <th>Reference ID</th>
-                <th>Subject</th>
-                <th>Category</th>
-                <th>Department / Location</th>
-                <th>Submitted</th>
-                <th>Incident date</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {complaints.map((complaint) => (
-                <tr key={complaint.id} className={complaint.status === "NEW" ? "is-new" : ""}>
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={selected.has(complaint.id)}
-                      onChange={() => toggle(complaint.id)}
-                      aria-label={`Select ${complaint.referenceId}`}
-                    />
-                  </td>
-                  <td><span className="complaints-reference">{complaint.referenceId}</span></td>
-                  <td>
-                    <Link href={`/admin/complaints/${complaint.id}`} className="complaints-subject">
-                      {complaint.subject}
-                    </Link>
-                    {complaint._count.attachments ? (
-                      <small>{complaint._count.attachments} attachment(s)</small>
-                    ) : null}
-                  </td>
-                  <td>{CATEGORY_LABELS[complaint.category]}</td>
-                  <td>{complaint.locationDepartment || "Not provided"}</td>
-                  <td>{formatDate(complaint.createdAt)}</td>
-                  <td>{formatDate(complaint.incidentAt)}</td>
-                  <td><span className={`complaints-pill priority-${complaint.priority.toLowerCase()}`}>{PRIORITY_LABELS[complaint.priority]}</span></td>
-                  <td><span className={`complaints-pill status-${complaint.status.toLowerCase()}`}>{STATUS_LABELS[complaint.status]}</span></td>
-                  <td>
-                    <Link href={`/admin/complaints/${complaint.id}`}>View details</Link>
-                  </td>
+        {complaints.length ? (
+          <div className="ad-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>
+                    <input type="checkbox" checked={allSelected} onChange={toggleAll} aria-label="Select all visible complaints" />
+                  </th>
+                  <th>Complaint</th>
+                  <th>Category / Location</th>
+                  <th>Submitted</th>
+                  <th>Priority</th>
+                  <th>Status</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {!complaints.length ? (
-            <p className="complaints-empty">No complaints match the selected filters.</p>
-          ) : null}
-        </div>
+              </thead>
+              <tbody>
+                {complaints.map((complaint) => (
+                  <tr key={complaint.id}>
+                    <td>
+                      <input type="checkbox" checked={selected.has(complaint.id)} onChange={() => toggle(complaint.id)} aria-label={`Select ${complaint.referenceId}`} />
+                    </td>
+                    <td>
+                      <Link href={`/admin/complaints/${complaint.id}`} className="ad-table-link">{complaint.subject}</Link>
+                      <span className="ad-sub">
+                        {complaint.referenceId}
+                        {complaint._count.attachments ? ` · ${complaint._count.attachments} attachment(s)` : ""}
+                        {complaint.isArchived ? " · Archived" : ""}
+                      </span>
+                    </td>
+                    <td>
+                      {CATEGORY_LABELS[complaint.category]}
+                      <span className="ad-sub">{complaint.locationDepartment || "Location not provided"}</span>
+                    </td>
+                    <td>
+                      {formatDate(complaint.createdAt)}
+                      {complaint.incidentAt ? <span className="ad-sub">Incident: {formatDate(complaint.incidentAt)}</span> : null}
+                    </td>
+                    <td><Badge tone={priorityTone[complaint.priority]}>{PRIORITY_LABELS[complaint.priority]}</Badge></td>
+                    <td><Badge tone={statusTone[complaint.status]}>{STATUS_LABELS[complaint.status]}</Badge></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <EmptyState>{activeFilters.length ? "No complaints match these filters." : "No complaints have been submitted yet."}</EmptyState>
+        )}
 
-        <div className="complaints-pagination">
-          <p>
+        <div className="ad-pagination">
+          <span>
             Showing {pagination.total ? (pagination.page - 1) * pagination.pageSize + 1 : 0}–
             {Math.min(pagination.page * pagination.pageSize, pagination.total)} of {pagination.total}
-          </p>
-          <div>
-            <button type="button" onClick={() => openReport("filtered")}>Print all matching</button>
-            {pagination.page > 1 ? <Link href={pageHref(pagination.page - 1)}>Previous</Link> : null}
+          </span>
+          <div className="ad-actions">
+            {pagination.page > 1 ? <Link href={pageHref(pagination.page - 1)} className="ad-btn">Previous</Link> : null}
             <span>Page {pagination.page} of {pagination.totalPages}</span>
-            {pagination.page < pagination.totalPages ? <Link href={pageHref(pagination.page + 1)}>Next</Link> : null}
+            {pagination.page < pagination.totalPages ? <Link href={pageHref(pagination.page + 1)} className="ad-btn">Next</Link> : null}
           </div>
         </div>
       </section>

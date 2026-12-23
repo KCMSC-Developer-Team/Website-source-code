@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Alert, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import {
   CATEGORY_LABELS,
   COMPLAINT_PRIORITIES,
@@ -143,148 +143,123 @@ export function ComplaintDetailClient({ complaint }: { complaint: Complaint }) {
   }
 
   return (
-    <div className="complaint-detail">
-      <header className="admin-page-heading complaint-detail-heading">
-        <div>
-          <p className="admin-page-kicker">Anonymous complaint</p>
-          <h1>{complaint.subject}</h1>
-          <p>{complaint.referenceId} · Submitted {formatDate(complaint.createdAt)}</p>
-        </div>
-        <div className="complaint-detail-actions">
-          <Link href="/admin/complaints">Back to complaints</Link>
-          <a href={`/admin/complaints/print?ids=${complaint.id}&includeNotes=true`} target="_blank" rel="noreferrer">
+    <div className="ad-page">
+      <PageHeader
+        title={complaint.subject}
+        description={`${complaint.referenceId} · Submitted ${formatDate(complaint.createdAt)}`}
+        back={{ href: "/admin/complaints", label: "Back to complaints" }}
+        actions={
+          <a className="ad-btn" href={`/admin/complaints/print?ids=${complaint.id}&includeNotes=true`} target="_blank" rel="noreferrer">
             Print report
           </a>
-        </div>
-      </header>
+        }
+      />
 
-      {complaint.isArchived ? (
-        <p className="complaint-archived-banner">This complaint is archived. It remains available for review and audit.</p>
-      ) : null}
+      {complaint.isArchived ? <Alert>This complaint is archived. It remains available for review and audit.</Alert> : null}
 
-      <div className="complaint-detail-grid">
-        <main className="complaint-detail-main">
-          <section className="complaint-detail-panel">
-            <h2>Submitted complaint</h2>
-            <dl>
-              <div><dt>Reference ID</dt><dd>{complaint.referenceId}</dd></div>
+      <div className="ad-detail">
+        <div>
+          <Card title="Submitted complaint">
+            <dl className="ad-dl">
               <div><dt>Category</dt><dd>{CATEGORY_LABELS[complaint.category]}</dd></div>
-              <div><dt>Subject</dt><dd>{complaint.subject}</dd></div>
-              <div className="complaint-detail-full"><dt>Detailed description</dt><dd>{complaint.description}</dd></div>
               <div><dt>Location / Department</dt><dd>{complaint.locationDepartment || "Not provided"}</dd></div>
+              <div className="is-wide"><dt>Detailed description</dt><dd>{complaint.description}</dd></div>
               <div><dt>Incident date</dt><dd>{formatDate(complaint.incidentAt)}</dd></div>
-              <div className="complaint-detail-full"><dt>Relevant people / positions</dt><dd>{complaint.involvedPeople || "Not provided"}</dd></div>
-              <div className="complaint-detail-full"><dt>Additional information</dt><dd>{complaint.additionalInfo || "Not provided"}</dd></div>
+              <div><dt>Relevant people / positions</dt><dd>{complaint.involvedPeople || "Not provided"}</dd></div>
+              <div className="is-wide"><dt>Additional information</dt><dd>{complaint.additionalInfo || "Not provided"}</dd></div>
             </dl>
-          </section>
+          </Card>
 
-          <section className="complaint-detail-panel">
-            <div className="complaints-panel-heading">
-              <div><h2>Supporting documents</h2><p>Private files are available only to authorized administrators.</p></div>
-              <span>{complaint.attachments.length} file(s)</span>
-            </div>
+          <Card title={`Supporting documents (${complaint.attachments.length})`} description="Private files, available only to administrators." flush>
             {complaint.attachments.length ? (
-              <ul className="complaint-attachments">
+              <ul className="ad-list">
                 {complaint.attachments.map((attachment) => (
-                  <li key={attachment.id}>
-                    <a
-                      href={`/api/admin/complaints/${complaint.id}/attachments/${attachment.id}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {attachment.originalName}
-                    </a>
-                    <span>{attachment.mimeType} · {(attachment.sizeBytes / 1024 / 1024).toFixed(2)} MB</span>
+                  <li key={attachment.id} className="ad-row">
+                    <div className="ad-row-main">
+                      <p className="ad-row-title">
+                        <a href={`/api/admin/complaints/${complaint.id}/attachments/${attachment.id}`} target="_blank" rel="noreferrer">
+                          {attachment.originalName}
+                        </a>
+                      </p>
+                      <p className="ad-row-meta">{attachment.mimeType} · {(attachment.sizeBytes / 1024 / 1024).toFixed(2)} MB</p>
+                    </div>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="complaint-empty-state">No supporting documents were submitted.</p>
+              <EmptyState>No supporting documents were submitted.</EmptyState>
             )}
-          </section>
+          </Card>
 
-          <section className="complaint-detail-panel">
-            <div className="complaints-panel-heading">
-              <div><h2>Administrative notes</h2><p>Internal notes are never publicly accessible.</p></div>
-              <span>{complaint.notes.length} note(s)</span>
+          <Card title={`Internal notes (${complaint.notes.length})`} description="Never visible to the public." flush>
+            <div className="ad-card-body">
+              <form onSubmit={addNote} className="ad-form">
+                <label className="ad-field">
+                  Add a note
+                  <textarea value={note} onChange={(event) => setNote(event.target.value)} minLength={2} maxLength={5000} rows={3} required />
+                </label>
+                <div><button type="submit" disabled={busy}>Add note</button></div>
+              </form>
             </div>
-            <form onSubmit={addNote} className="complaint-note-form">
-              <label>
-                Add an internal note
-                <textarea value={note} onChange={(event) => setNote(event.target.value)} minLength={2} maxLength={5000} rows={4} required />
-              </label>
-              <button type="submit" disabled={busy}>Add note</button>
-            </form>
             {complaint.notes.length ? (
-              <ul className="complaint-notes">
+              <ul className="ad-list">
                 {complaint.notes.map((item) => (
-                  <li key={item.id}>
-                    <p>{item.body}</p>
-                    <small>{item.author.name} · {formatDate(item.createdAt)}</small>
+                  <li key={item.id} className="ad-row">
+                    <div className="ad-row-main">
+                      <p className="whitespace-pre-wrap">{item.body}</p>
+                      <p className="ad-row-meta">{item.author.name} · {formatDate(item.createdAt)}</p>
+                    </div>
                   </li>
                 ))}
               </ul>
-            ) : (
-              <p className="complaint-empty-state">No administrative notes have been added.</p>
-            )}
-          </section>
+            ) : null}
+          </Card>
 
-          <section className="complaint-detail-panel">
-            <div className="complaints-panel-heading">
-              <div><h2>Activity history</h2><p>Administrative actions are recorded with the responsible administrator.</p></div>
-              <span>{complaint.activities.length} event(s)</span>
-            </div>
+          <Card title={`Activity history (${complaint.activities.length})`} flush>
             {complaint.activities.length ? (
-              <ol className="complaint-activity">
+              <ol className="ad-list">
                 {complaint.activities.map((activity) => (
-                  <li key={activity.id}>
-                    <div>
-                      <strong>{activityDescription(activity.type, activity.details)}</strong>
-                      <small>{activity.actor.name} · {formatDate(activity.createdAt)}</small>
+                  <li key={activity.id} className="ad-row">
+                    <div className="ad-row-main">
+                      <p>{activityDescription(activity.type, activity.details)}</p>
+                      <p className="ad-row-meta">{activity.actor.name} · {formatDate(activity.createdAt)}</p>
                     </div>
                   </li>
                 ))}
               </ol>
             ) : (
-              <p className="complaint-empty-state">No administrative activity has been recorded.</p>
+              <EmptyState>No administrative activity has been recorded.</EmptyState>
             )}
-          </section>
-        </main>
+          </Card>
+        </div>
 
-        <aside className="complaint-detail-sidebar">
-          <section className="complaint-detail-panel">
-            <h2>Case management</h2>
-            <label>
-              Status
-              <select value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
-                {COMPLAINT_STATUSES.map((item) => (
-                  <option key={item} value={item}>{STATUS_LABELS[item]}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Priority
-              <select value={priority} onChange={(event) => setPriority(event.target.value as typeof priority)}>
-                {COMPLAINT_PRIORITIES.map((item) => (
-                  <option key={item} value={item}>{PRIORITY_LABELS[item]}</option>
-                ))}
-              </select>
-            </label>
-            <button type="button" onClick={saveChanges} disabled={busy}>Save changes</button>
-            <button type="button" onClick={toggleArchive} disabled={busy} className="complaint-secondary-button">
-              {complaint.isArchived ? "Restore complaint" : "Archive complaint"}
-            </button>
-            {message ? <p className="complaints-message" role="status">{message}</p> : null}
-          </section>
-          <section className="complaint-detail-panel complaint-case-facts">
-            <h2>Case facts</h2>
-            <dl>
-              <div><dt>Current status</dt><dd>{STATUS_LABELS[complaint.status]}</dd></div>
-              <div><dt>Current priority</dt><dd>{PRIORITY_LABELS[complaint.priority]}</dd></div>
-              <div><dt>Submitted</dt><dd>{formatDate(complaint.createdAt)}</dd></div>
-              <div><dt>Last updated</dt><dd>{formatDate(complaint.updatedAt)}</dd></div>
-            </dl>
-          </section>
+        <aside>
+          <Card title="Case management">
+            <div className="ad-form">
+              <label className="ad-field">
+                Status
+                <select value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
+                  {COMPLAINT_STATUSES.map((item) => (
+                    <option key={item} value={item}>{STATUS_LABELS[item]}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="ad-field">
+                Priority
+                <select value={priority} onChange={(event) => setPriority(event.target.value as typeof priority)}>
+                  {COMPLAINT_PRIORITIES.map((item) => (
+                    <option key={item} value={item}>{PRIORITY_LABELS[item]}</option>
+                  ))}
+                </select>
+              </label>
+              <button type="button" className="ad-btn is-primary" onClick={saveChanges} disabled={busy}>Save changes</button>
+              <button type="button" className="ad-btn" onClick={toggleArchive} disabled={busy}>
+                {complaint.isArchived ? "Restore complaint" : "Archive complaint"}
+              </button>
+              {message ? <Alert>{message}</Alert> : null}
+              <p className="ad-hint">Last updated {formatDate(complaint.updatedAt)}</p>
+            </div>
+          </Card>
         </aside>
       </div>
     </div>

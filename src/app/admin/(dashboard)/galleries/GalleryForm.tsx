@@ -182,14 +182,9 @@ export function GalleryForm({
   );
 
   return (
-    <form action={action} className="max-w-5xl space-y-6">
-      <section className="border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-primary">
-          01 · Gallery details
-        </p>
-        <h2 className="mt-2 font-heading text-xl text-ink">
-          Name the collection
-        </h2>
+    <form action={action} className="ad-form">
+      <section className="ad-card ad-card-body"><h2>Gallery details</h2>
+        <p className="ad-hint">Name the collection</p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-medium text-ink">
             Title (English)
@@ -253,13 +248,8 @@ export function GalleryForm({
         </div>
       </section>
 
-      <section className="border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[.18em] text-primary">
-          02 · Media
-        </p>
-        <h2 className="mt-2 font-heading text-xl text-ink">
-          Photos, banners and videos
-        </h2>
+      <section className="ad-card ad-card-body"><h2>Media</h2>
+        <p className="ad-hint">Photos, banners and videos</p>
         <p className="mt-1 text-sm leading-6 text-ink-muted">
           Photos and banners are optimised in your browser and stored on the
           server. Videos are added by pasting a YouTube link; the video plays on
@@ -413,7 +403,9 @@ export function GalleryForm({
       </section>
 
       <input type="hidden" name="items" value={serialised} />
-      <SubmitButton label="Save gallery" pendingLabel="Saving gallery…" />
+      <div className="ad-form-actions">
+        <SubmitButton label="Save gallery" pendingLabel="Saving gallery…" />
+      </div>
     </form>
   );
 }

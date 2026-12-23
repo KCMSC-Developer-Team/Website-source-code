@@ -144,10 +144,9 @@ export function CareerForm({
   }
 
   return (
-    <form action={action} className="max-w-5xl space-y-8">
-      <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">01 · Vacancy</p>
-        <h2 className="mt-2 font-heading text-xl text-ink">Title</h2>
+    <form action={action} className="ad-form">
+      <section className="ad-card ad-card-body"><h2>Vacancy</h2>
+        <p className="ad-hint">Title</p>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="titleEn" className="block text-sm font-medium text-ink">Job title (English) *</label>
@@ -160,9 +159,8 @@ export function CareerForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">02 · Post image</p>
-        <h2 className="mt-2 font-heading text-xl text-ink">Choose the image</h2>
+      <section className="ad-card ad-card-body"><h2>Post image</h2>
+        <p className="ad-hint">Choose the image</p>
         <p className="mt-1 text-sm leading-6 text-ink-muted">Upload the complete vacancy poster. The full image is shown in the details popup without cropping.</p>
         <input type="hidden" name="imageData" value={imageData} />
         <div
@@ -194,9 +192,8 @@ export function CareerForm({
         {imageData ? <button type="button" onClick={() => { setImageData(""); if (fileRef.current) fileRef.current.value = ""; }} className="mt-3 text-sm font-medium text-brick hover:underline">Remove image</button> : null}
       </section>
 
-      <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">03 · Description</p>
-        <h2 className="mt-2 font-heading text-xl text-ink">Shown on the card and in the popup</h2>
+      <section className="ad-card ad-card-body"><h2>Description</h2>
+        <p className="ad-hint">Shown on the card and in the popup</p>
         <p className="mt-1 text-sm leading-6 text-ink-muted">Use the toolbar for bold, italics, headings and lists.</p>
         <div className="mt-6 space-y-6">
           <RichTextEditor name="descriptionEn" label="Description (English) *" value={defaults.descriptionEn} hint="Responsibilities, qualifications and anything applicants need to know." />
@@ -204,8 +201,7 @@ export function CareerForm({
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-white p-5 sm:p-7">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.18em] text-primary">04 · Dates and apply link</p>
+      <section className="ad-card ad-card-body"><h2>Dates and apply link</h2>
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="publishedAt" className="block text-sm font-medium text-ink">Published date *</label>
@@ -228,8 +224,8 @@ export function CareerForm({
         </div>
       </section>
 
-      <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-xl text-xs leading-5 text-ink-muted">Drafts stay in the admin panel. Only published vacancies appear on the public Careers page.</p>
+      <div className="ad-form-actions">
+        <p>Drafts stay in the admin panel. Only published vacancies appear on the public Careers page.</p>
         <SubmitButton label="Save vacancy" pendingLabel="Saving vacancy…" />
       </div>
     </form>

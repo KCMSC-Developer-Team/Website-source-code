@@ -1,3 +1,4 @@
+import { Card } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { NoticeImageField } from "./NoticeImageField";
 import { toDhakaDateInputValue } from "@/lib/notice-format";
@@ -20,77 +21,45 @@ export function NoticeForm({
   defaults?: NoticeDefaults;
 }) {
   return (
-    <form action={action} className="max-w-2xl space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-ink">Title (English)</label>
-          <input
-            name="titleEn"
-            required
-            defaultValue={defaults.titleEn}
-            className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm"
-          />
+    <form action={action} className="ad-form">
+      <Card title="Notice text">
+        <div className="ad-fields">
+          <label className="ad-field">
+            Title (English)
+            <input name="titleEn" required defaultValue={defaults.titleEn} />
+          </label>
+          <label className="ad-field">
+            Title (বাংলা)
+            <input name="titleBn" className="font-bangla" required defaultValue={defaults.titleBn} />
+          </label>
+          <label className="ad-field">
+            Body (English)
+            <textarea name="bodyEn" required rows={8} defaultValue={defaults.bodyEn} />
+          </label>
+          <label className="ad-field">
+            Body (বাংলা)
+            <textarea name="bodyBn" className="font-bangla" required rows={8} defaultValue={defaults.bodyBn} />
+          </label>
         </div>
-        <div>
-          <label className="block text-sm font-medium text-ink">Title (বাংলা)</label>
-          <input
-            name="titleBn"
-            required
-            defaultValue={defaults.titleBn}
-            className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm font-bangla"
-          />
+      </Card>
+      <Card title="Images">
+        <NoticeImageField defaultUrls={defaults.imageUrls ?? []} />
+      </Card>
+      <Card title="Publishing" description="A publishing date and at least one image are required to publish.">
+        <div className="ad-fields">
+          <label className="ad-field">
+            Publishing date
+            <input name="noticeAt" type="date" required defaultValue={toDhakaDateInputValue(defaults.noticeAt)} />
+            <span className="ad-hint">Shown publicly (date only).</span>
+          </label>
+          <label className="ad-check is-wide">
+            <input type="checkbox" name="isPublished" defaultChecked={defaults.isPublished} /> Published on the website
+          </label>
         </div>
+      </Card>
+      <div className="ad-form-actions">
+        <SubmitButton label="Save notice" pendingLabel="Saving…" />
       </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label className="block text-sm font-medium text-ink">Body (English)</label>
-          <textarea
-            name="bodyEn"
-            required
-            rows={6}
-            defaultValue={defaults.bodyEn}
-            className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-ink">Body (বাংলা)</label>
-          <textarea
-            name="bodyBn"
-            required
-            rows={6}
-            defaultValue={defaults.bodyBn}
-            className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm font-bangla"
-          />
-        </div>
-      </div>
-
-      <div>
-        <label className="block text-sm font-medium text-ink">Publishing date</label>
-        <input
-          type="date"
-          name="noticeAt"
-          required
-          defaultValue={toDhakaDateInputValue(defaults.noticeAt)}
-          className="mt-1 w-full rounded-md border border-border px-3 py-2 text-sm sm:w-auto"
-        />
-        <p className="mt-1 text-xs text-ink-muted">This date is displayed publicly. Set it manually; only the date is shown, not a time.</p>
-      </div>
-
-      <NoticeImageField defaultUrls={defaults.imageUrls ?? []} />
-
-      <div className="flex flex-wrap gap-6">
-        <label className="flex items-center gap-2 text-sm text-ink">
-          <input type="checkbox" name="isPublished" defaultChecked={defaults.isPublished} />
-          Published
-        </label>
-      </div>
-
-      <p className="text-xs leading-5 text-ink-muted">
-        Published notices appear as image-led news cards on the homepage and in the full notices and latest news page. A publishing date and at least one image are required before a notice can be published.
-      </p>
-
-      <SubmitButton label="Save notice" pendingLabel="Saving…" />
     </form>
   );
 }
