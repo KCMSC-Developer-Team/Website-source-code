@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { FiArrowRight, FiEye, FiEyeOff, FiLock } from "react-icons/fi";
+import { FiEye, FiEyeOff } from "react-icons/fi";
 import { AuthShell } from "@/components/auth/AuthShell";
 
 export function LoginForm() {
@@ -45,23 +45,8 @@ export function LoginForm() {
   return (
     <AuthShell
       portal="admin"
-      eyebrow="Administration"
-      headline={<>The work<br />behind the<br /><span className="text-[#e4d49a]">school.</span></>}
-      blurb="One thoughtful workspace to manage admissions, people, announcements and the digital presence of K C Model School & College."
-      points={["Notices, events and alumni messages", "Faculty profiles and careers", "Blogger programme and Help Center"]}
-      title="Welcome back."
-      subtitle="Sign in to continue to your administration dashboard."
-      footer={
-        <>
-          <p className="flex items-start gap-3 border-t border-[#e4e2da] pt-5 leading-6">
-            <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#e3f2e9] text-[#176b45]"><FiLock className="h-4 w-4" /></span>
-            This area is restricted to authorized KCMSC administrators. Keep your credentials private and sign out when you finish.
-          </p>
-          <a href="/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 font-medium text-[#176b45] transition hover:gap-3 hover:text-[#124c36]">
-            Explore the public website <FiArrowRight />
-          </a>
-        </>
-      }
+      title="Sign in"
+      subtitle="Administration panel"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
@@ -76,11 +61,10 @@ export function LoginForm() {
           </div>
         </div>
 
-        {error && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700">{error}</div>}
+        {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700">{error}</div>}
 
-        <button type="submit" disabled={loading} className="kc-btn kc-btn-primary group w-full justify-between px-5">
-          <span>{loading ? "Signing in…" : "Enter dashboard"}</span>
-          <span className="grid h-8 w-8 place-items-center rounded-lg border border-white/30 transition group-hover:translate-x-0.5"><FiArrowRight className="h-4 w-4" /></span>
+        <button type="submit" disabled={loading} className="kc-btn kc-btn-primary w-full">
+          {loading ? "Signing in…" : "Sign in"}
         </button>
       </form>
     </AuthShell>

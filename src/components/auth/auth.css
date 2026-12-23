@@ -1,0 +1,26 @@
+/* Sign-in screens. Colours, radius and type match the admin dashboard. */
+.kc-auth { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: 24px 16px; background: #f4f6f8; color: #1f2a33; font-family: var(--font-sans), var(--font-bangla), Arial, sans-serif; }
+.kc-auth-box { width: 100%; max-width: 380px; }
+.kc-auth-card { overflow: hidden; border: 1px solid #dfe4ea; border-radius: 8px; background: #fff; box-shadow: 0 8px 24px -16px rgb(31 42 51 / 0.25); }
+.kc-auth-head { display: flex; align-items: center; gap: 10px; padding: 14px 24px; background: #1c2630; color: #fff; }
+.kc-auth-head img { width: 36px; height: 36px; border-radius: 6px; background: #fff; padding: 3px; object-fit: contain; }
+.kc-auth-head span { line-height: 1.3; }
+.kc-auth-head strong { display: block; font-size: 14px; font-weight: 600; }
+.kc-auth-head small { display: block; color: #9fadb9; font-size: 12px; }
+.kc-auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #dfe4ea; }
+.kc-auth-tabs a { border-bottom: 2px solid transparent; padding: 11px 4px 9px; color: #62707c; font-size: 13px; font-weight: 600; text-align: center; }
+.kc-auth-tabs a:hover { color: #1f2a33; background: #f7f9fa; }
+.kc-auth-tabs a[aria-current="page"] { border-bottom-color: #176b45; color: #176b45; }
+.kc-auth-body { padding: 24px; }
+.kc-auth .kc-auth-body h1 { margin: 0; font-family: inherit; letter-spacing: 0; color: #1f2a33; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.kc-auth-subtitle { margin: 4px 0 0; color: #62707c; font-size: 13px; overflow-wrap: anywhere; }
+.kc-auth-body > :not(h1, .kc-auth-subtitle) { margin-top: 18px; }
+.kc-auth label { color: #1f2a33; font-size: 13px; font-weight: 600; }
+.kc-auth .kc-input { min-height: 40px; border-color: #cbd3da; border-radius: 6px; padding-top: 8px; padding-bottom: 8px; padding-left: 12px; font-size: 16px; font-weight: 400; }
+.kc-auth .kc-input:focus { border-color: #176b45; box-shadow: 0 0 0 3px rgb(23 107 69 / 0.15); }
+.kc-auth .kc-btn-primary { min-height: 40px; border-radius: 6px; background: #176b45; box-shadow: none; font-size: 14px; transform: none; }
+.kc-auth .kc-btn-primary:hover { background: #125438; }
+.kc-auth [role="alert"] { border-radius: 6px; }
+.kc-auth-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; color: #62707c; font-size: 13px; text-align: center; }
+.kc-auth-foot a { color: #176b45; font-weight: 600; }
+.kc-auth-foot a:hover { text-decoration: underline; }

@@ -2005,39 +2005,7 @@ html {
   box-shadow: 0 0 0 4px rgba(31, 138, 91, 0.14);
 }
 
-/* Portal (login) backdrop: same palette, with soft moving light. */
-.kc-auth-brand {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(
-      900px 500px at 85% -10%,
-      rgba(39, 168, 114, 0.45),
-      transparent 60%
-    ),
-    radial-gradient(
-      700px 500px at -10% 110%,
-      rgba(201, 168, 63, 0.22),
-      transparent 60%
-    ),
-    linear-gradient(160deg, #176b45 0%, #124c36 55%, #0e3b2a 100%);
-}
-.kc-auth-brand::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.5;
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(circle at 30% 30%, #000, transparent 70%);
-  mask-image: radial-gradient(circle at 30% 30%, #000, transparent 70%);
-}
-
-/* Dashboard hero: same family as the login brand panel. */
+/* Dashboard hero: deep green gradient. */
 .kc-dash-hero {
   position: relative;
   isolation: isolate;

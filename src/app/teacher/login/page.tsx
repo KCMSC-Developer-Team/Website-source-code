@@ -33,17 +33,8 @@ export default function TeacherLoginPage() {
   return (
     <AuthShell
       portal="teacher"
-      eyebrow="Faculty portal"
-      headline={<>Your faculty<br />account,<br /><span className="text-[#e4d49a]">in one place.</span></>}
-      blurb="Access your staff account and faculty tools using your employee credentials."
-      points={["Sign in with your Employee ID", "Keep your faculty profile up to date", "Your public teacher page, in your hands"]}
-      title="Teacher portal"
-      subtitle="Sign in with your Employee ID. Your initial password is also your Employee ID."
-      footer={
-        <a href="/en/teachers" className="inline-flex items-center gap-2 font-medium text-[#176b45] transition hover:text-[#124c36] hover:underline">
-          View public teacher directory
-        </a>
-      }
+      title="Sign in"
+      subtitle="Use your Employee ID. Your initial password is also your Employee ID."
     >
       <form onSubmit={submit} className="space-y-5">
         {error && (

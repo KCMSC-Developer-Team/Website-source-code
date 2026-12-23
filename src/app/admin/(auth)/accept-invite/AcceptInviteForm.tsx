@@ -49,7 +49,7 @@ export function AcceptInviteForm({
           className="kc-input mt-2"
         />
         <p className="mt-2 text-sm text-[#69716b]">
-          At least 12 characters, with uppercase, lowercase, a number, and a symbol.
+          At least 12 characters, with uppercase, lowercase, a number, and a symbol. Your school ID cannot be your password.
         </p>
       </div>
       <div>

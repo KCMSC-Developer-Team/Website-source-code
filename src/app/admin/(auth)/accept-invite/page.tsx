@@ -45,14 +45,8 @@ export default async function AcceptInvitePage({
           ? "This invitation has already been used."
           : "This invitation link is invalid.";
     return (
-      <AuthShell
-        eyebrow="Account invitation"
-        headline={<>Invitation<br /><span className="text-[#e4d49a]">unavailable.</span></>}
-        blurb="Invitation links are single-use and expire for your security."
-        title="We couldn’t open this invitation"
-        subtitle={reasonText}
-      >
-        <p className="text-base leading-7 text-[#303831]">
+      <AuthShell title="Invitation unavailable" subtitle={reasonText}>
+        <p>
           Ask an existing administrator to send you a new invitation.
         </p>
       </AuthShell>
@@ -62,11 +56,7 @@ export default async function AcceptInvitePage({
   const roleLabel = lookup.role === "ADMIN" ? "administrator" : lookup.role === "BLOGGER" ? "blogger" : "teacher";
   return (
     <AuthShell
-      eyebrow="Account invitation"
-      headline={<>Welcome to<br />the <span className="text-[#e4d49a]">team.</span></>}
-      blurb="Choose a password to activate your KCMSC account."
-      points={["Passwords must be at least 12 characters", "Use uppercase, lowercase, a number and a symbol", "Your school ID cannot be your password"]}
-      title="Set Up Your Account"
+      title="Set up your account"
       subtitle={`Creating a ${roleLabel} account for ${lookup.email}`}
     >
       {errorMessage ? (
