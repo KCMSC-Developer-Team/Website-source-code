@@ -36,7 +36,7 @@ export const aboutContent = {
       {
         title: "Digital classrooms",
         text: "Each spacious classroom is designed for about 30 students, who are encouraged to take an active part in class. Three large digital classrooms have multimedia projectors and smart boards.",
-        image: "/kcmsc/facilities/teacher_taking_class.jpg",
+        image: "/kcmsc/student-life/students_under_proper_guideline.jpg",
       },
       {
         title: "Science and ICT labs",
@@ -51,7 +51,7 @@ export const aboutContent = {
       {
         title: "Thinking beyond grades",
         text: "We focus not only on grades and results, but also on each student’s critical and analytical thinking.",
-        image: "/kcmsc/facilities/ict_olympiad_at_kc.jpg",
+        image: "/kcmsc/media/IMG-20230807-WA0029.jpg",
       },
     ],
   },

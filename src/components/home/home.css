@@ -1,4 +1,4 @@
-/* Public homepage. All rules are scoped to .kc-home2. */
+/* Shared public-page design: the homepage and pages matched to it. All rules are scoped to .kc-home2. */
 .kc-home2 { --g: #176b45; --g-dark: #124c36; --g-deep: #0d3426; --ink: #1d231f; --muted: #626c65; --line: #dcded5; --tint: #f7f5ef; background: #fffdf8; color: var(--ink); }
 .kc-home2 h1, .kc-home2 h2, .kc-home2 h3 { margin: 0; font-family: var(--font-heading), var(--font-bangla-heading), serif; font-weight: 400; }
 .kc-home2 .h2-wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
@@ -109,6 +109,20 @@
 
 .kc-home2 .h2-map { aspect-ratio: 16 / 10; }
 .kc-home2 .h2-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Inner pages */
+.kc-home2 .h2-hero.is-sub { min-height: min(580px, calc(100svh - 110px)); }
+.kc-home2 .h2-hero.is-sub > img { object-position: 50% 45%; }
+.kc-home2 .h2-portrait { aspect-ratio: 4 / 3; }
+.kc-home2 .h2-split .h2-stats { padding-top: 18px; }
+.kc-home2 .h2-cards.is-flush { margin-top: 0; }
+.kc-home2 .h2-statement { padding: 32px; }
+.kc-home2 .h2-statement blockquote { color: var(--g-dark); font-family: var(--font-heading), var(--font-bangla-heading), serif; font-size: clamp(1.4rem, 2.4vw, 2rem); line-height: 1.35; }
+.kc-home2 .h2-closing { margin: 0; color: var(--g-dark); font-family: var(--font-heading), var(--font-bangla-heading), serif; font-size: clamp(1.35rem, 2.2vw, 1.85rem); line-height: 1.45; }
+.kc-home2 .h2-identity { margin: 0; align-self: center; }
+.kc-home2 .h2-identity div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--line); padding: 16px 0; }
+.kc-home2 .h2-identity dt { color: var(--muted); font-size: 13px; }
+.kc-home2 .h2-identity dd { margin: 0; color: var(--g-dark); font-family: var(--font-heading), serif; font-size: 2rem; }
 
 @media (min-width: 640px) {
   .kc-home2 .h2-cards { grid-template-columns: repeat(2, 1fr); }
