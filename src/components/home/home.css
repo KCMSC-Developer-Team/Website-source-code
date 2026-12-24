@@ -124,6 +124,17 @@
 .kc-home2 .h2-identity dt { color: var(--muted); font-size: 13px; }
 .kc-home2 .h2-identity dd { margin: 0; color: var(--g-dark); font-family: var(--font-heading), serif; font-size: 2rem; }
 
+.kc-home2 .h2-hero.is-long h1 { max-width: 18ch; font-size: clamp(2.3rem, 4.6vw, 3.75rem); line-height: 1.08; }
+.kc-home2 .h2-hero-kicker { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.kc-home2 .h2-hero-side .h2-buttons { margin-top: 0; }
+.kc-home2 .h2-identity.is-text { margin-top: 24px; }
+.kc-home2 .h2-identity.is-text dd { font-size: 1.2rem; text-align: right; }
+.kc-home2 .h2-inline-link { display: inline-block; color: #fff; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.kc-home2 .h2-program .h2-inline-link { margin-top: 14px; font-size: 14px; }
+.kc-home2 .h2-photo-card { display: flex; flex-direction: column; align-items: flex-start; }
+.kc-home2 .h2-photo-card .h2-media { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 18px; }
+.kc-home2 .h2-photo-card p { flex: 1; }
+
 @media (min-width: 640px) {
   .kc-home2 .h2-cards { grid-template-columns: repeat(2, 1fr); }
   .kc-home2 .h2-cards.is-three { grid-template-columns: repeat(3, 1fr); }
