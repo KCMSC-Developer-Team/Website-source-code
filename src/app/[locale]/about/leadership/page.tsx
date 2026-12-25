@@ -4,11 +4,8 @@ import { notFound } from "next/navigation";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
 import { Reveal } from "@/components/home/Reveal";
 import { PersonCard } from "@/components/leadership/PersonCard";
-import {
-  SubpageCTA,
-  SubpageHero,
-  SubpageIntro,
-} from "@/components/subpage/SubpageKit";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import { aboutContent } from "@/content/about";
 
 type LeadershipPageProps = {
@@ -32,40 +29,29 @@ export default async function LeadershipPage({ params }: LeadershipPageProps) {
   const c = aboutContent;
 
   return (
-    <div className="kc-sub-page" data-no-reveal>
-      <SubpageHero
-        compact
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/media/20230123_124320.jpg"
+        imageAlt="KCMSC administrators at a presentation in the school office"
+        position="50% 35%"
         kicker={bn ? "নেতৃত্ব ও প্রশাসন" : "Leadership & administration"}
-        title={
-          bn
-            ? "যাঁরা প্রতিষ্ঠানটিকে এগিয়ে নিচ্ছেন।"
-            : "The people who guide KCMSC every day."
-        }
-        body={
-          bn
-            ? undefined
-            : "Our chairman, principal, administrators, advisors and trustees, and the roles each of them plays."
-        }
-        image="/kcmsc/about/leadership-gathering.jpg"
-        imageAlt="KCMSC leadership and school community gathering"
+        title={bn ? "যাঁরা প্রতিষ্ঠানটিকে এগিয়ে নিচ্ছেন।" : "The people who guide KCMSC every day."}
+        body={bn ? undefined : "Our chairman, principal, administrators, advisors and trustees, and the roles each of them plays."}
       />
 
       {/* Leaders */}
-      <section className="py-20 lg:py-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro
-            kicker={bn ? "নেতৃত্ব" : "Leadership"}
-            title={bn ? "যাঁরা প্রতিষ্ঠানটির নেতৃত্ব দেন।" : "The people who lead the institution."}
-            aside={
-              <p className="max-w-sm text-[15px] leading-7 text-[#69716b]">
-                {c.leadershipIntro}
-              </p>
-            }
-          />
-
-          <div className="mt-12 grid gap-5 md:grid-cols-3">
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <div className="h2-head">
+            <div>
+              <p className="h2-kicker">{bn ? "নেতৃত্ব" : "Leadership"}</p>
+              <h2 className="h2-title">{bn ? "যাঁরা প্রতিষ্ঠানটির নেতৃত্ব দেন।" : "The people who lead the institution."}</h2>
+            </div>
+            <p>{c.leadershipIntro}</p>
+          </div>
+          <div className="h2-people is-three">
             {c.leaders.map((person, index) => (
-              <Reveal key={person.name} delay={index * 120} className="h-full">
+              <Reveal key={person.name} delay={index * 100}>
                 <PersonCard person={person} />
               </Reveal>
             ))}
@@ -74,32 +60,26 @@ export default async function LeadershipPage({ params }: LeadershipPageProps) {
       </section>
 
       {/* Administration */}
-      <section className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <Reveal>
-            <p className="kc-classic-kicker">{bn ? "প্রশাসন" : "Administration"}</p>
-            <h2 className="kc-classic-title mt-3">
-              {bn ? "প্রশাসনিক দল।" : "Our administrative team."}
-            </h2>
-          </Reveal>
-
-          <p className="mt-10 text-[12px] font-semibold uppercase tracking-[.16em] text-[#1f8a5b]">
-            {bn ? "উপাধ্যক্ষ" : "Vice principals"}
-          </p>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="h2-section is-tint">
+        <div className="h2-wrap">
+          <div className="h2-head">
+            <div>
+              <p className="h2-kicker">{bn ? "প্রশাসন" : "Administration"}</p>
+              <h2 className="h2-title">{bn ? "প্রশাসনিক দল।" : "Our administrative team."}</h2>
+            </div>
+          </div>
+          <p className="h2-group">{bn ? "উপাধ্যক্ষ" : "Vice principals"}</p>
+          <div className="h2-people is-three">
             {c.vicePrincipals.map((person, index) => (
-              <Reveal key={person.name} delay={index * 100} className="h-full">
+              <Reveal key={person.name} delay={index * 100}>
                 <PersonCard person={person} />
               </Reveal>
             ))}
           </div>
-
-          <p className="mt-14 text-[12px] font-semibold uppercase tracking-[.16em] text-[#1f8a5b]">
-            {bn ? "সমন্বয়কারী" : "Co-ordinators"}
-          </p>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <p className="h2-group">{bn ? "সমন্বয়কারী" : "Co-ordinators"}</p>
+          <div className="h2-people ">
             {c.coordinators.map((person, index) => (
-              <Reveal key={person.name} delay={(index % 3) * 100} className="h-full">
+              <Reveal key={person.name} delay={(index % 4) * 100}>
                 <PersonCard person={person} compact />
               </Reveal>
             ))}
@@ -108,16 +88,17 @@ export default async function LeadershipPage({ params }: LeadershipPageProps) {
       </section>
 
       {/* Advisory board */}
-      <section className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro
-            kicker={bn ? "উপদেষ্টা পর্ষদ" : "Advisory board"}
-            title={bn ? "দিকনির্দেশনা ও অভিজ্ঞতা।" : "Guidance and experience."}
-          />
-
-          <div className="mt-12 grid gap-5 md:grid-cols-2">
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <div className="h2-head">
+            <div>
+              <p className="h2-kicker">{bn ? "উপদেষ্টা পর্ষদ" : "Advisory board"}</p>
+              <h2 className="h2-title">{bn ? "দিকনির্দেশনা ও অভিজ্ঞতা।" : "Guidance and experience."}</h2>
+            </div>
+          </div>
+          <div className="h2-people is-two">
             {c.advisors.map((person, index) => (
-              <Reveal key={person.name} delay={index * 120} className="h-full">
+              <Reveal key={person.name} delay={index * 100}>
                 <PersonCard person={person} wide />
               </Reveal>
             ))}
@@ -126,21 +107,18 @@ export default async function LeadershipPage({ params }: LeadershipPageProps) {
       </section>
 
       {/* Trustee board */}
-      <section className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro
-            kicker={bn ? "ট্রাস্টি বোর্ড" : "Trustee board"}
-            title={bn ? dict.trusteeBoard.heading : "Governing the institution with care."}
-            aside={
-              <p className="max-w-sm text-[15px] leading-7 text-[#69716b]">
-                {c.trustees.intro}
-              </p>
-            }
-          />
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="h2-section is-tint">
+        <div className="h2-wrap">
+          <div className="h2-head">
+            <div>
+              <p className="h2-kicker">{bn ? "ট্রাস্টি বোর্ড" : "Trustee board"}</p>
+              <h2 className="h2-title">{bn ? dict.trusteeBoard.heading : "Governing the institution with care."}</h2>
+            </div>
+            <p>{c.trustees.intro}</p>
+          </div>
+          <div className="h2-people ">
             {c.trustees.members.map((member, index) => (
-              <Reveal key={member.name} delay={index * 100} className="h-full">
+              <Reveal key={member.name} delay={index * 100}>
                 <PersonCard person={member} compact />
               </Reveal>
             ))}
@@ -148,24 +126,16 @@ export default async function LeadershipPage({ params }: LeadershipPageProps) {
         </div>
       </section>
 
-      <SubpageCTA
-        kicker={bn ? "আরও জানুন" : "Back to the story"}
-        title={
-          bn
-            ? "প্রতিষ্ঠানের ইতিহাস ও লক্ষ্য সম্পর্কে জানুন।"
-            : "Read the school’s story, mission and vision."
-        }
-        actions={
-          <>
-            <Link href={`/${locale}/about`} className="kc-classic-button kc-classic-button-light">
-              {bn ? "আমাদের গল্প" : "Our story"}
-            </Link>
-            <Link href={`/${locale}/leadership-messages`} className="kc-classic-button kc-classic-button-ghost-light">
-              {bn ? "নেতৃত্বের বার্তা" : "Leadership messages"}
-            </Link>
-          </>
-        }
-      />
+      <section className="h2-section is-dark">
+        <div className="h2-wrap">
+          <p className="h2-kicker">{bn ? "আরও জানুন" : "Back to the story"}</p>
+          <h2 className="h2-title">{bn ? "প্রতিষ্ঠানের ইতিহাস ও লক্ষ্য সম্পর্কে জানুন।" : "Read the school’s story, mission and vision."}</h2>
+          <div className="h2-buttons">
+            <Link href={`/${locale}/about`} className="h2-pill is-light">{bn ? "আমাদের গল্প" : "Our story"}</Link>
+            <Link href={`/${locale}/leadership-messages`} className="h2-pill is-outline">{bn ? "নেতৃত্বের বার্তা" : "Leadership messages"}</Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

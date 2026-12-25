@@ -1,6 +1,6 @@
 import { publicPageMetadata } from "@/lib/seo";
-import Image from "next/image";
-import { SubpageHero } from "@/components/subpage/SubpageKit";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import { LeadershipPortrait } from "@/components/leadership/LeadershipPortrait";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
@@ -110,9 +110,11 @@ export default async function LeadershipMessagesPage({
   getDictionary(locale);
 
   return (
-    <div className="kc-sub-page">
-      {/* HERO */}
-      <SubpageHero
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/about/leadership-gathering.jpg"
+        imageAlt="KCMSC leadership gathering"
+        position="50% 85%"
         kicker={bn ? "নেতৃত্বের বার্তা" : "Leadership messages"}
         title={bn ? "যাঁরা পথ দেখান, তাঁদের কথা।" : "Words from those who guide the institution."}
         body={
@@ -120,175 +122,56 @@ export default async function LeadershipMessagesPage({
             ? "কে সি মডেল স্কুল অ্যান্ড কলেজের নেতৃত্বের বিভিন্ন স্তর থেকে শিক্ষা, মূল্যবোধ ও প্রতিষ্ঠানের ভবিষ্যৎ নিয়ে কিছু কথা।"
             : "Reflections on education, values and the future of K C Model School & College from the people who help guide it."
         }
-        image="/kcmsc/about/leadership-gathering.jpg"
-        imageAlt="KCMSC leadership gathering"
-        priority
       />
 
-      {/* MESSAGE INDEX */}
-      <section className="border-b border-[#D9E2EC] bg-white">
-        <div className="mx-auto grid max-w-[1240px] px-6 sm:px-10 lg:grid-cols-4">
-          {messages.map((message) => (
-            <a
-              key={message.number}
-              href={`#message-${message.number}`}
-              className="group flex items-center justify-between border-b border-[#D9E2EC] py-5 transition hover:bg-[#f7f5ef] lg:border-b-0 lg:border-r lg:px-6 lg:first:pl-0 lg:last:border-r-0"
-            >
-              <div>
-                <span className="text-[12px] font-semibold uppercase tracking-[.16em] text-[#b59a4a]">
-                  {message.number}
-                </span>
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <p className="h2-kicker">{bn ? "বার্তাসমূহ" : "The messages"}</p>
+          <h2 className="h2-title">{bn ? "প্রতিষ্ঠানের পরিচয়ের চারটি কণ্ঠস্বর।" : "Four voices shaping the institution."}</h2>
+          <nav className="h2-index" aria-label={bn ? "বার্তাসমূহ" : "The messages"}>
+            {messages.map((message) => (
+              <a key={message.number} href={`#message-${message.number}`}>
+                <span className="h2-num">{message.number}</span>
+                {bn ? message.roleBn : message.roleEn}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </section>
 
-                <p
-                  lang={bn ? "bn" : undefined}
-                  className={`mt-1 text-lg text-[#124c36] ${
-                    bn ? "font-bangla font-heading" : "font-heading"
-                  }`}
-                >
-                  {bn ? message.roleBn : message.roleEn}
-                </p>
+      {messages.map((message, index) => (
+        <article
+          id={`message-${message.number}`}
+          key={message.number}
+          className={`h2-section${index % 2 ? "" : " is-tint"}`}
+        >
+          <div className="h2-wrap h2-message">
+            <div className="group h2-message-portrait">
+              <LeadershipPortrait src={message.image} alt={message.name} label={message.number} />
+            </div>
+            <div className="h2-min">
+              <p className="h2-tag">{bn ? message.roleBn : message.roleEn}</p>
+              <h2 lang="bn" className="h2-title">{message.name}</h2>
+              <p className="h2-caption">{bn ? message.titleBn : message.titleEn}</p>
+
+              {message.quote && (
+                <blockquote lang="bn">
+                  “{message.quote}”
+                  <cite>— রবীন্দ্রনাথ ঠাকুর</cite>
+                </blockquote>
+              )}
+
+              <div className="h2-letter">
+                {message.body.map((paragraph, paragraphIndex) => (
+                  <p key={paragraphIndex} lang="bn">{paragraph}</p>
+                ))}
               </div>
 
-              <span className="text-[#9a9f99] transition group-hover:translate-x-1 group-hover:text-[#176b45]">
-                ↗
-              </span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* MESSAGES */}
-      <section className="kc-classic-section bg-[#ebe7dc]">
-        <div className="mx-auto max-w-[1240px] px-6 sm:px-10">
-          <div className="mb-12 max-w-2xl">
-            <span
-              lang={bn ? "bn" : undefined}
-              className={`kc-classic-kicker ${
-                bn ? "font-bangla normal-case tracking-normal" : ""
-              }`}
-            >
-              {bn ? "বার্তাসমূহ" : "The messages"}
-            </span>
-
-            <h2
-              lang={bn ? "bn" : undefined}
-              className={`mt-4 text-4xl leading-[.98] tracking-[-.035em] text-[#124c36] sm:text-5xl ${
-                bn ? "font-bangla font-heading" : "font-heading"
-              }`}
-            >
-              {bn
-                ? "প্রতিষ্ঠানের পরিচয়ের চারটি কণ্ঠস্বর।"
-                : "Four voices shaping the institution."}
-            </h2>
+              <p className="h2-signoff">K C Model School &amp; College · {message.number}</p>
+            </div>
           </div>
-
-          <div className="space-y-8 lg:space-y-12">
-            {messages.map((message, index) => (
-              <article
-                id={`message-${message.number}`}
-                key={message.number}
-                className="group scroll-mt-24 overflow-hidden border border-[#d9d8cf] bg-[#fffdf8]"
-              >
-                <div
-                  className={`grid lg:grid-cols-[.68fr_1.32fr] ${
-                    index % 2 ? "lg:grid-cols-[1.32fr_.68fr]" : ""
-                  }`}
-                >
-                  {/* PORTRAIT */}
-                  <div
-                    className={`${
-                      index % 2 ? "lg:order-2" : ""
-                    } relative p-4 sm:p-6`}
-                  >
-                    <LeadershipPortrait
-                      src={message.image}
-                      alt={message.name}
-                      label={message.number}
-                    />
-                  </div>
-
-                  {/* CONTENT */}
-                  <div
-                    className={`${
-                      index % 2 ? "lg:order-1" : ""
-                    } p-7 sm:p-10 lg:p-14`}
-                  >
-                    <div className="flex items-start justify-between gap-5 border-b border-[#d9d8cf] pb-6">
-                      <div>
-                        {/* ROLE */}
-                        <span
-                          lang={bn ? "bn" : undefined}
-                          className={`kc-classic-kicker ${
-                            bn ? "font-bangla normal-case tracking-normal" : ""
-                          }`}
-                        >
-                          {bn ? message.roleBn : message.roleEn}
-                        </span>
-
-                        {/* NAME */}
-                        <h3
-                          lang="bn"
-                          className="mt-4 font-bangla font-heading text-[clamp(2rem,4vw,3.5rem)] leading-[.95] tracking-[-.035em] text-[#124c36]"
-                        >
-                          {message.name}
-                        </h3>
-
-                        {/* TITLE */}
-                        <p
-                          lang={bn ? "bn" : undefined}
-                          className={`mt-3 max-w-2xl text-[12px] leading-5 text-[#737a74] ${
-                            bn ? "font-bangla" : ""
-                          }`}
-                        >
-                          {bn ? message.titleBn : message.titleEn}
-                        </p>
-                      </div>
-
-                      <span className="hidden text-[12px] font-medium tracking-[.16em] text-[#b59a4a] sm:block">
-                        {message.number}
-                      </span>
-                    </div>
-
-                    {/* QUOTE */}
-                    {message.quote && (
-                      <blockquote className="my-7 border-l-2 border-[#b59a4a] pl-5 text-xl leading-8 text-[#124c36] sm:text-2xl">
-                        <span lang="bn" className="font-bangla font-heading">
-                          “{message.quote}”
-                        </span>
-
-                        <cite
-                          lang="bn"
-                          className="mt-3 block font-bangla text-[12px] font-medium tracking-[.16em] text-[#8a8f89] not-italic"
-                        >
-                          — রবীন্দ্রনাথ ঠাকুর
-                        </cite>
-                      </blockquote>
-                    )}
-
-                    {/* BODY */}
-                    <div className="mt-7 space-y-5 text-[15px] leading-8 text-[#59615b] sm:text-[16px] sm:leading-8">
-                      {message.body.map((paragraph, paragraphIndex) => (
-                        <p
-                          key={paragraphIndex}
-                          lang="bn"
-                          className="font-bangla"
-                        >
-                          {paragraph}
-                        </p>
-                      ))}
-                    </div>
-
-                    {/* FOOTER */}
-                    <div className="mt-9 border-t border-[#d9d8cf] pt-5 text-[12px] font-medium uppercase tracking-[.16em] text-[#9a9f99]">
-                      K C Model School & College · {message.number}
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+        </article>
+      ))}
     </div>
   );
 }

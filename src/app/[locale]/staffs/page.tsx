@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { Reveal } from "@/components/home/Reveal";
 import { PersonCard } from "@/components/leadership/PersonCard";
-import { SubpageHero, SubpageIntro } from "@/components/subpage/SubpageKit";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import { staffMembers } from "@/content/staff";
 
 type StaffPageProps = {
@@ -25,35 +26,23 @@ export default async function StaffPage({ params }: StaffPageProps) {
   const bn = locale === "bn";
 
   return (
-    <div className="kc-sub-page" data-no-reveal>
-      <SubpageHero
-        compact
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/kc/kcmsc2.JPG"
+        imageAlt="Looking up through the K C Model School & College building"
+        position="50% 30%"
         kicker={bn ? "কে সি মডেল স্কুল অ্যান্ড কলেজ · কর্মচারীবৃন্দ" : "K C Model School & College · Staff"}
-        title={
-          bn
-            ? "প্রতিদিনের কার্যক্রম যাঁরা সচল রাখেন।"
-            : "The team that keeps everyday school life running."
-        }
-        body={
-          bn
-            ? undefined
-            : "Our administrative, accounts, IT and support staff, who work behind the scenes every day."
-        }
-        image="/kcmsc/kc/kcmsc1.jpg"
-        imageAlt="K C Model School & College campus"
-        priority
+        title={bn ? "প্রতিদিনের কার্যক্রম যাঁরা সচল রাখেন।" : "The team that keeps everyday school life running."}
+        body={bn ? undefined : "Our administrative, accounts, IT and support staff, who work behind the scenes every day."}
       />
 
-      <section className="py-20 lg:py-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro
-            kicker={bn ? "কর্মচারীবৃন্দ" : "Our staff"}
-            title={bn ? "আমাদের কর্মচারীবৃন্দ।" : "Our staff members."}
-          />
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <p className="h2-kicker">{bn ? "কর্মচারীবৃন্দ" : "Our staff"}</p>
+          <h2 className="h2-title">{bn ? "আমাদের কর্মচারীবৃন্দ।" : "Our staff members."}</h2>
+          <div className="h2-people">
             {staffMembers.map((member, index) => (
-              <Reveal key={member.name} delay={(index % 3) * 100} className="h-full">
+              <Reveal key={member.name} delay={(index % 4) * 100}>
                 <PersonCard person={member} compact />
               </Reveal>
             ))}

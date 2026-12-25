@@ -135,6 +135,59 @@
 .kc-home2 .h2-photo-card .h2-media { width: 100%; aspect-ratio: 4 / 3; margin-bottom: 18px; }
 .kc-home2 .h2-photo-card p { flex: 1; }
 
+/* People pages */
+.kc-home2 .h2-hero-note { align-self: center; font-size: 13px; opacity: 0.8; }
+.kc-home2 .h2-group { margin: 32px 0 0; color: var(--g); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+.kc-home2 .h2-people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 20px; }
+.kc-home2 .h2-head + .h2-people { margin-top: 0; }
+.kc-home2 .h2-people > * { min-width: 0; }
+.kc-home2 .h2-person { display: flex; height: 100%; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; padding: 14px; }
+.kc-home2 .h2-person > :first-child { border-radius: 10px; }
+.kc-home2 .h2-person > div:last-child { padding: 16px 4px 6px; }
+.kc-home2 .h2-person small { display: block; color: var(--g); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+.kc-home2 .h2-person h3 { margin-top: 6px; color: var(--g-dark); font-size: 1.4rem; line-height: 1.3; }
+.kc-home2 .h2-person.is-compact h3 { font-size: 1.15rem; }
+.kc-home2 .h2-person p { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
+
+.kc-home2 .h2-index { display: grid; gap: 10px; margin-top: 28px; }
+.kc-home2 .h2-index a { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 14px; color: var(--g-dark); font-size: 14px; font-weight: 600; }
+.kc-home2 .h2-index a:hover { border-color: var(--g); }
+.kc-home2 article { scroll-margin-top: 80px; }
+.kc-home2 .h2-message { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.kc-home2 .h2-message-portrait { width: 100%; max-width: 420px; }
+.kc-home2 .h2-message-portrait > div { border-radius: 12px; }
+.kc-home2 .h2-message .h2-title { margin-top: 14px; }
+.kc-home2 .h2-message blockquote { margin: 24px 0 0; border-left: 3px solid var(--g); padding-left: 20px; color: var(--g-dark); font-family: var(--font-bangla-heading), serif; font-size: 1.35rem; line-height: 1.6; }
+.kc-home2 .h2-message cite { display: block; margin-top: 8px; color: var(--muted); font-size: 13px; font-style: normal; }
+.kc-home2 .h2-letter { margin-top: 26px; font-family: var(--font-bangla), sans-serif; font-size: 16px; line-height: 2; color: #48524c; }
+.kc-home2 .h2-letter p { margin: 0 0 18px; }
+.kc-home2 .h2-signoff { margin: 28px 0 0; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+.kc-home2 .h2-filters { border: 1px solid var(--line); border-radius: 16px; background: var(--tint); padding: 20px; }
+.kc-home2 .h2-field-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.kc-home2 .h2-field { display: flex; width: 100%; min-width: 0; height: 48px; align-items: center; gap: 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 0 18px; font-size: 14px; }
+.kc-home2 .h2-field:focus, .kc-home2 .h2-field:focus-within { border-color: var(--g); outline: 2px solid rgb(23 107 69 / 0.2); }
+.kc-home2 .h2-reset { margin-top: 0; }
+.kc-home2 .h2-teacher { display: flex; height: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: #fffdf8; }
+.kc-home2 .h2-teacher:hover { border-color: var(--g); }
+.kc-home2 .h2-page { min-width: 40px; border: 1px solid var(--line); border-radius: 999px; background: #fff; padding: 8px 14px; font-size: 12px; font-weight: 600; }
+.kc-home2 .h2-page:disabled { cursor: not-allowed; opacity: 0.4; }
+.kc-home2 .h2-page[aria-current="page"] { border-color: var(--g); background: var(--g); color: #fff; }
+
+@media (min-width: 640px) {
+  .kc-home2 .h2-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kc-home2 .h2-person.is-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 16px; align-items: center; }
+  .kc-home2 .h2-index { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .kc-home2 .h2-people { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kc-home2 .h2-people.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kc-home2 .h2-people.is-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kc-home2 .h2-index { grid-template-columns: repeat(4, 1fr); }
+  .kc-home2 .h2-message { grid-template-columns: 340px minmax(0, 1fr); gap: 64px; align-items: start; }
+  .kc-home2 .h2-message-portrait { position: sticky; top: 100px; }
+}
+
 @media (min-width: 640px) {
   .kc-home2 .h2-cards { grid-template-columns: repeat(2, 1fr); }
   .kc-home2 .h2-cards.is-three { grid-template-columns: repeat(3, 1fr); }

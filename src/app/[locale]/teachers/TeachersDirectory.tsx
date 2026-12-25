@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Locale } from "@/i18n/config";
-import { SubpageHero } from "@/components/subpage/SubpageKit";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import { Reveal } from "@/components/home/Reveal";
 
 type Teacher = {
@@ -60,51 +61,38 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
   }
 
   const hasFilter = Boolean(search || wing !== "all" || subject !== "all");
-  const pageButtonBase =
-    "min-w-10 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-40";
-  const pageButton = (active: boolean) =>
-    `${pageButtonBase} ${
-      active
-        ? "border-[#1f8a5b] bg-[#1f8a5b] text-white"
-        : "border-[#d3e3d8] bg-white text-[#365443] hover:border-[#1f8a5b] hover:text-[#1f8a5b]"
-    }`;
-  const filterLabel = "mb-2 block text-[11px] font-semibold uppercase tracking-[.16em] text-[#607266]";
-  const selectClass =
-    "h-12 w-full rounded-xl border border-[#d3e3d8] bg-white px-4 text-sm text-[#17352a] outline-none transition focus:border-[#1f8a5b] focus:shadow-[0_0_0_4px_rgba(31,138,91,.12)]";
-
   return (
-    <div className="kc-sub-page min-h-screen">
-      <SubpageHero
-        kicker={bn ? "কে সি মডেল স্কুল অ্যান্ড কলেজ · শিক্ষকবৃন্দ" : "K C MODEL SCHOOL & COLLEGE · FACULTY"}
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/media/farewell.jpeg"
+        imageAlt="KCMSC teachers and students together at a farewell"
+        position="50% 30%"
+        kicker={bn ? "কে সি মডেল স্কুল অ্যান্ড কলেজ · শিক্ষকবৃন্দ" : "K C Model School & College · Faculty"}
         title={bn ? "শিক্ষার পেছনের মানুষগুলো" : "Meet the people behind learning."}
         body={
           bn
             ? "আমাদের শিক্ষকবৃন্দের পরিচিতি, একাডেমিক দক্ষতা ও বিষয়ভিত্তিক তথ্য খুঁজে দেখুন।"
             : "Get to know the educators who guide our students, share their expertise and bring learning to life across KCMSC."
         }
-        image="/kcmsc/hero/kcmsc-building.jpg"
-        imageAlt="K C Model School & College campus"
-        priority
         actions={
           <>
-            <a href="#faculty-directory" className="kc-classic-button kc-classic-button-light gap-2">
-              {bn ? "শিক্ষক খুঁজুন" : "Explore faculty"} <span aria-hidden="true">↘</span>
+            <a href="#faculty-directory" className="h2-pill is-light">
+              {bn ? "শিক্ষক খুঁজুন" : "Explore faculty"} <span aria-hidden="true">↓</span>
             </a>
-            <span className="self-center text-sm text-white/75">
-              {bn ? "নাম, বিষয় ও বিভাগ দিয়ে অনুসন্ধান করুন" : "Search by name, subject or division"}
-            </span>
+            <span className="h2-hero-note">{bn ? "নাম, বিষয় ও বিভাগ দিয়ে অনুসন্ধান করুন" : "Search by name, subject or division"}</span>
           </>
         }
       />
 
-      <section id="faculty-directory" className="mx-auto max-w-[1180px] px-5 pb-20 pt-12 sm:px-8 lg:px-10 lg:pb-28">
+      <section id="faculty-directory" className="h2-section">
+        <div className="h2-wrap">
         {/* Filters */}
         <Reveal>
-          <div className="kc-sub-panel p-5 sm:p-6">
+          <div className="h2-filters">
             <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_220px_220px]">
               <label className="block">
-                <span className={filterLabel}>{bn ? "শিক্ষক খুঁজুন" : "Search faculty"}</span>
-                <div className="flex h-12 items-center gap-3 rounded-xl border border-[#d3e3d8] bg-white px-4 transition focus-within:border-[#1f8a5b] focus-within:shadow-[0_0_0_4px_rgba(31,138,91,.12)]">
+                <span className="h2-field-label">{bn ? "শিক্ষক খুঁজুন" : "Search faculty"}</span>
+                <div className="h2-field">
                   <span aria-hidden="true" className="text-[#718477]">⌕</span>
                   <input
                     value={search}
@@ -131,14 +119,14 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
               </label>
 
               <label className="block">
-                <span className={filterLabel}>{bn ? "বিভাগ" : "School division"}</span>
+                <span className="h2-field-label">{bn ? "বিভাগ" : "School division"}</span>
                 <select
                   value={wing}
                   onChange={(e) => {
                     setWing(e.target.value);
                     setPage(1);
                   }}
-                  className={selectClass}
+                  className="h2-field"
                 >
                   <option value="all">{bn ? "সব বিভাগ" : "All divisions"}</option>
                   {wings.map((w) => (
@@ -150,14 +138,14 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
               </label>
 
               <label className="block">
-                <span className={filterLabel}>{bn ? "বিষয়" : "Subject"}</span>
+                <span className="h2-field-label">{bn ? "বিষয়" : "Subject"}</span>
                 <select
                   value={subject}
                   onChange={(e) => {
                     setSubject(e.target.value);
                     setPage(1);
                   }}
-                  className={selectClass}
+                  className="h2-field"
                 >
                   <option value="all">{bn ? "সব বিষয়" : "All subjects"}</option>
                   {subjects.map((s) => (
@@ -175,7 +163,7 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
                 {bn ? "টি প্রোফাইল পাওয়া গেছে" : `of ${teachers.length} faculty profiles`}
               </p>
               {hasFilter && (
-                <button onClick={resetFilters} className="kc-classic-link text-sm">
+                <button onClick={resetFilters} className="h2-link h2-reset">
                   {bn ? "ফিল্টার মুছুন" : "Clear filters"}
                 </button>
               )}
@@ -184,9 +172,9 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
         </Reveal>
 
         {teachers.length === 0 ? (
-          <div className="kc-sub-panel mt-10 px-6 py-16 text-center">
-            <p className="kc-classic-kicker">KCMSC FACULTY</p>
-            <h2 className="mt-3 font-heading text-3xl text-[#124c36]">
+          <div className="h2-card mt-10 !py-16 text-center">
+            <p className="h2-kicker">KCMSC faculty</p>
+            <h2 className="h2-title !mx-auto">
               {bn ? "শিক্ষক পরিচিতি প্রস্তুত করা হচ্ছে" : "Teacher profiles are being prepared"}
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#64776a]">
@@ -196,14 +184,14 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
             </p>
           </div>
         ) : visible.length === 0 ? (
-          <div className="kc-sub-panel mt-10 px-6 py-16 text-center">
-            <h2 className="font-heading text-3xl text-[#124c36]">
+          <div className="h2-card mt-10 !py-16 text-center">
+            <h2 className="h2-title !mx-auto">
               {bn ? "কোনো প্রোফাইল পাওয়া যায়নি" : "No matching faculty found"}
             </h2>
             <p className="mt-2 text-sm text-[#64776a]">
               {bn ? "অনুসন্ধান বা ফিল্টার পরিবর্তন করে দেখুন।" : "Try another name, subject or division."}
             </p>
-            <button onClick={resetFilters} className="kc-classic-button kc-classic-button-primary mt-6">
+            <button onClick={resetFilters} className="h2-pill mt-6">
               {bn ? "সব প্রোফাইল দেখুন" : "Show all profiles"}
             </button>
           </div>
@@ -211,8 +199,8 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
           <>
             <div className="mb-6 mt-12 flex items-end justify-between gap-4 border-b border-[#e4e2da] pb-5">
               <div>
-                <p className="kc-classic-kicker">{bn ? "শিক্ষক ডিরেক্টরি" : "Faculty directory"}</p>
-                <h2 className="kc-classic-title mt-2">
+                <p className="h2-kicker">{bn ? "শিক্ষক ডিরেক্টরি" : "Faculty directory"}</p>
+                <h2 className="h2-title">
                   {wing === "all" ? (bn ? "সকল শিক্ষক" : "All faculty") : wing}
                 </h2>
               </div>
@@ -223,12 +211,12 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {visible.map((t, i) => (
-                <Reveal key={t.id} delay={Math.min(i, 5) * 60} className="h-full">
+                <Reveal key={t.id} delay={Math.min(i, 5) * 60} className="h-full min-w-0">
                   <Link
                     href={`/${locale}/teachers/${t.id}`}
-                    className="kc-sub-panel group flex h-full overflow-hidden focus-visible:outline-[#1f8a5b]"
+                    className="h2-teacher group"
                   >
-                    <div className="relative w-[104px] shrink-0 overflow-hidden bg-gradient-to-br from-[#e3f2e9] via-white to-[#f6e9bf]">
+                    <div className="relative w-[104px] shrink-0 overflow-hidden bg-[#e3f2e9]">
                       {t.photoUrl ? (
                         <img
                           src={t.photoUrl}
@@ -244,7 +232,7 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
                     </div>
 
                     <div className="flex min-w-0 flex-1 flex-col p-5">
-                      <span className="inline-flex w-fit rounded-full bg-[#f6e9bf] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-[#8a6a12]">
+                      <span className="inline-flex w-fit rounded-full bg-[#e3f2e9] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[.12em] text-[#176b45]">
                         {t.wing}
                       </span>
                       <h3 className="mt-3 line-clamp-2 font-heading text-xl leading-snug text-[#124c36] transition-colors duration-300 group-hover:text-[#1f8a5b]">
@@ -283,7 +271,7 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
                       setPage((p) => Math.max(1, p - 1));
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className={pageButton(false)}
+                    className="h2-page"
                   >
                     {bn ? "পূর্ববর্তী" : "Previous"}
                   </button>
@@ -298,7 +286,7 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
                           aria-current={n === currentPage ? "page" : undefined}
-                          className={pageButton(n === currentPage)}
+                          className="h2-page"
                         >
                           {n}
                         </button>
@@ -310,7 +298,7 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
                       setPage((p) => Math.min(pageCount, p + 1));
                       window.scrollTo({ top: 0, behavior: "smooth" });
                     }}
-                    className={pageButton(false)}
+                    className="h2-page"
                   >
                     {bn ? "পরবর্তী" : "Next"}
                   </button>
@@ -319,6 +307,7 @@ export default function TeachersDirectory({ locale, teachers, initialWing = "all
             )}
           </>
         )}
+        </div>
       </section>
     </div>
   );
