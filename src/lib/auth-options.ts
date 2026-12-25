@@ -92,9 +92,9 @@ export const authOptions: AuthOptions = {
         typeof lastActivity !== "number" ||
         now - lastActivity > IDLE_TIMEOUT_SECONDS
       ) {
-        delete token.id;
-        delete token.role;
-        delete token.lastActivity;
+        token.id = "";
+        token.role = "" as "ADMIN" | "BLOGGER" | "TEACHER";
+        token.lastActivity = 0;
         return token;
       }
 
