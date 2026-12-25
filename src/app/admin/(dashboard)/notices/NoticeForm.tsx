@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
 import { Card } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { NoticeImageField } from "./NoticeImageField";
@@ -17,11 +20,37 @@ export function NoticeForm({
   action,
   defaults = {}
 }: {
-  action: (formData: FormData) => void;
+  action: (formData: FormData) => void | Promise<void>;
   defaults?: NoticeDefaults;
 }) {
+  const [validationError, setValidationError] = useState("");
+
+  function validateBeforeSubmit(event: FormEvent<HTMLFormElement>) {
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const isPublished = formData.get("isPublished") === "on";
+    const imageUrls = formData.getAll("imageUrls").filter(
+      (value) => typeof value === "string" && value.trim().length > 0,
+    );
+    const noticeAt = String(formData.get("noticeAt") ?? "").trim();
+
+    if (isPublished && imageUrls.length === 0) {
+      event.preventDefault();
+      setValidationError("Add at least one image before publishing. You can save this notice as a draft without an image.");
+      return;
+    }
+
+    if (isPublished && !noticeAt) {
+      event.preventDefault();
+      setValidationError("Set a publishing date before publishing.");
+      return;
+    }
+
+    setValidationError("");
+  }
+
   return (
-    <form action={action} className="ad-form">
+    <form action={action} onSubmit={validateBeforeSubmit} className="ad-form">
       <Card title="Notice text">
         <div className="ad-fields">
           <label className="ad-field">
@@ -57,6 +86,11 @@ export function NoticeForm({
           </label>
         </div>
       </Card>
+      {validationError ? (
+        <p role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          {validationError}
+        </p>
+      ) : null}
       <div className="ad-form-actions">
         <SubmitButton label="Save notice" pendingLabel="Saving…" />
       </div>
