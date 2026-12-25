@@ -78,7 +78,7 @@ export function NoticeForm({
         <div className="ad-fields">
           <label className="ad-field">
             Publishing date
-            <input name="noticeAt" type="date" required defaultValue={toDhakaDateInputValue(defaults.noticeAt)} />
+            <input name="noticeAt" type="date" defaultValue={toDhakaDateInputValue(defaults.noticeAt)} />
             <span className="ad-hint">Shown publicly (date only).</span>
           </label>
           <label className="ad-check is-wide">
