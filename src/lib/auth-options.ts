@@ -74,6 +74,15 @@ export const authOptions: AuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       const now = Math.floor(Date.now() / 1000);
+
+      // A successful sign-in creates a fresh idle timer.
+      if (user) {
+        token.id = user.id;
+        token.role = user.role;
+        token.lastActivity = now;
+        return token;
+      }
+
       const lastActivity = token.lastActivity;
 
       // An idle session is invalidated by removing its identity claims.
@@ -89,10 +98,6 @@ export const authOptions: AuthOptions = {
         return token;
       }
 
-      if (user) {
-        token.id = user.id;
-        token.role = user.role;
-      }
       if (now - lastActivity >= SESSION_UPDATE_AGE_SECONDS) {
         token.lastActivity = now;
       }
