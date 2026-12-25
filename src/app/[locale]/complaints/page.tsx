@@ -30,6 +30,11 @@ export default async function ComplaintPage({
         kicker="Confidential reporting"
         title="Submit an Anonymous Complaint"
         body="Your voice matters. If you have experienced or witnessed harassment, misconduct, unfair treatment, issues involving teachers or staff, service-related problems, or any other concern, you can report it here."
+        actions={
+          <a href="#complaint-form" className="h2-pill is-light">
+            Start a complaint <span aria-hidden="true">↓</span>
+          </a>
+        }
       />
 
       <section className="h2-section">
