@@ -6,8 +6,7 @@ import {
   COMPLAINT_CATEGORIES,
 } from "@/lib/complaint-config";
 
-const fieldClass =
-  "mt-1.5 w-full rounded-lg border border-[#d9d8cf] bg-white px-3 py-2.5 text-sm text-[#242824] outline-none transition focus:border-[#176b45] focus:ring-2 focus:ring-[#176b45]/10 sm:mt-2 sm:py-3";
+const fieldClass = "h2-input";
 
 export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   const formRef = useRef<HTMLFormElement>(null);
@@ -35,7 +34,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
       }
       setReferenceId(result.referenceId);
       formRef.current?.reset();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      document.getElementById("complaint-form")?.scrollIntoView({ behavior: "smooth" });
     } catch (submissionError) {
       setError(
         submissionError instanceof Error
@@ -49,11 +48,11 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
 
   if (referenceId) {
     return (
-      <section className="rounded-xl border border-[#b8d3c2] bg-[#f4faf6] p-4 sm:p-8" aria-live="polite">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#176b45]">
+      <section className="h2-note is-green" aria-live="polite">
+        <p className="h2-kicker">
           Submission complete
         </p>
-        <h2 className="mt-3 font-heading text-2xl text-[#124c36] sm:text-3xl">
+        <h2>
           Thank You for Sharing Your Concern
         </h2>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-[#4f5952]">
@@ -74,7 +73,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         <button
           type="button"
           onClick={() => setReferenceId("")}
-          className="mt-6 rounded-lg border border-[#176b45] px-4 py-2 text-sm font-semibold text-[#176b45]"
+          className="h2-pill mt-6"
         >
           Submit another complaint
         </button>
@@ -85,26 +84,26 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   if (!started) {
     return (
       <section className="space-y-4 sm:space-y-6" aria-labelledby="complaint-terms-heading">
-        <div className="rounded-xl border border-[#d9d8cf] bg-[#f7f5ef] p-4 sm:p-6">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#176b45]">
+        <div className="h2-note">
+          <p className="h2-kicker">
             Review before continuing
           </p>
-          <h2 id="complaint-terms-heading" className="mt-2 font-heading text-xl text-[#124c36] sm:text-2xl">
+          <h2 id="complaint-terms-heading">
             Reporting Rules and Terms
           </h2>
-          <ul className="mt-3 list-disc space-y-2 pl-5 text-xs leading-6 text-[#59615b] sm:mt-4 sm:space-y-3 sm:text-sm sm:leading-7">
+          <ul>
             <li>Describe what happened clearly, factually, and in your own words.</li>
             <li>Include the date, location, and relevant roles when you know them.</li>
-            <li className="hidden sm:list-item">Clearly distinguish your personal experience from information you heard from others.</li>
-            <li className="hidden sm:list-item">Do not include unsupported accusations, insults, offensive language, or unnecessary personal information.</li>
-            <li className="hidden sm:list-item">Formal language and supporting evidence are not required.</li>
-            <li className="hidden sm:list-item">Do not submit a complaint on behalf of someone else without clearly stating that fact.</li>
+            <li>Clearly distinguish your personal experience from information you heard from others.</li>
+            <li>Do not include unsupported accusations, insults, offensive language, or unnecessary personal information.</li>
+            <li>Formal language and supporting evidence are not required.</li>
+            <li>Do not submit a complaint on behalf of someone else without clearly stating that fact.</li>
           </ul>
         </div>
 
-        <div className="rounded-xl border border-[#e2d7b6] bg-[#fffaf0] p-4 sm:p-6">
-          <h3 className="font-heading text-lg text-[#684e16] sm:text-xl">Privacy and submission terms</h3>
-          <p className="mt-2 text-xs leading-6 text-[#6b6047] sm:mt-3 sm:text-sm sm:leading-7">
+        <div className="h2-note is-amber">
+          <h3>Privacy and submission terms</h3>
+          <p>
             This form does not request your name, phone number, email address,
             account identity, student ID, or registration ID. Complaint records
             are available only to authorized administrators. Standard hosting and
@@ -112,7 +111,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
             service, but that data is not added to the complaint record. Absolute
             anonymity cannot be guaranteed across every external network or device.
           </p>
-          <p className="mt-2 hidden text-sm leading-7 text-[#6b6047] sm:block sm:mt-3">
+          <p>
             By continuing, you confirm that the information you provide is accurate
             to the best of your knowledge and that you will avoid unnecessary
             personal information.
@@ -122,7 +121,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         <button
           type="button"
           onClick={() => setStarted(true)}
-          className="min-h-12 w-full rounded-lg bg-[#176b45] px-5 py-3 text-sm font-semibold text-white sm:w-auto sm:px-6"
+          className="h2-pill w-full sm:w-auto"
         >
           I Understand — Start Anonymous Complaint
         </button>
@@ -210,7 +209,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
         <button
           type="submit"
           disabled={busy}
-          className="min-h-11 w-full rounded-lg bg-[#176b45] px-5 py-3 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-6"
+          className="h2-pill w-full disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {busy ? "Submitting securely…" : "Submit Anonymous Complaint"}
         </button>
