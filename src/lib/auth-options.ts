@@ -12,13 +12,6 @@ const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 const SESSION_UPDATE_AGE_SECONDS = 15 * 60;
 const IDLE_TIMEOUT_SECONDS = 60 * 60;
 
-class SessionExpiredError extends Error {
-  constructor() {
-    super("Session expired due to inactivity.");
-    this.name = "SessionExpiredError";
-  }
-}
-
 export const authOptions: AuthOptions = {
   // Keep NextAuth and middleware on the exact same signing secret.
   // The project uses AUTH_SECRET consistently across the stack.
@@ -81,35 +74,53 @@ export const authOptions: AuthOptions = {
   callbacks: {
     async jwt({ token, user }) {
       const now = Math.floor(Date.now() / 1000);
-      const lastActivity =
-        typeof token.lastActivity === "number" ? token.lastActivity : now;
+      const lastActivity = token.lastActivity;
 
-      if (now - lastActivity > IDLE_TIMEOUT_SECONDS) {
-        throw new SessionExpiredError();
+      // An idle session is invalidated by removing its identity claims.
+      // Do not throw here: NextAuth treats callback exceptions as JWT errors
+      // and logs them on every request made with an expired cookie.
+      if (
+        typeof lastActivity !== "number" ||
+        now - lastActivity > IDLE_TIMEOUT_SECONDS
+      ) {
+        delete token.id;
+        delete token.role;
+        delete token.lastActivity;
+        return token;
       }
 
       if (user) {
         token.id = user.id;
         token.role = user.role;
       }
-      if (!token.lastActivity || now - lastActivity >= SESSION_UPDATE_AGE_SECONDS) {
+      if (now - lastActivity >= SESSION_UPDATE_AGE_SECONDS) {
         token.lastActivity = now;
       }
       return token;
     },
     async session({ session, token }) {
-      if (
+      const now = Math.floor(Date.now() / 1000);
+      const isExpired =
+        !token.id ||
+        !token.role ||
         typeof token.lastActivity !== "number" ||
-        Math.floor(Date.now() / 1000) - token.lastActivity >
-          IDLE_TIMEOUT_SECONDS
-      ) {
-        throw new SessionExpiredError();
+        now - token.lastActivity > IDLE_TIMEOUT_SECONDS;
+
+      if (isExpired) {
+        // Keep the session structurally valid but unauthenticated. Existing
+        // route guards and API role checks will send the user to sign-in.
+        if (session.user) {
+          session.user.id = "";
+          session.user.role = "" as "ADMIN" | "BLOGGER" | "TEACHER";
+        }
+        return session;
       }
+
       if (session.user) {
-        session.user.id = token.id as string;
+        session.user.id = token.id;
         session.user.email = token.email as string;
         session.user.name = (token.name as string) ?? "";
-        session.user.role = token.role as "ADMIN" | "BLOGGER" | "TEACHER";
+        session.user.role = token.role;
       }
       return session;
     }
