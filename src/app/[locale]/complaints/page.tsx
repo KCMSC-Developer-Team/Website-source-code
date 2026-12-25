@@ -2,6 +2,7 @@ import { publicPageMetadata } from "@/lib/seo";
 import { isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import { ComplaintSubmissionForm } from "./ComplaintSubmissionForm";
+import { SubHero } from "@/components/home/SubHero";
 import "@/components/home/home.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -21,80 +22,80 @@ export default async function ComplaintPage({
 
   return (
     <div className="kc-homepage kc-home2" data-no-reveal>
-      {/* No photo here on purpose: people should not appear beside a misconduct report. */}
-      <section className="h2-section is-dark h2-band">
-        <div className="h2-wrap h2-band-inner">
-          <div>
-            <p className="h2-kicker">Confidential reporting</p>
-            <h1>Submit an Anonymous Complaint</h1>
-          </div>
-          <div>
-            <p>
-              Your voice matters. If you have experienced or witnessed harassment,
-              misconduct, unfair treatment, issues involving teachers or staff,
-              service-related problems, or any other concern, you can report it here.
+      {/* The photo is mostly tree canopy, so no one is singled out beside a complaint form. */}
+      <SubHero
+        image="/kcmsc/media/IMG_20250920_215837_800.jpg"
+        imageAlt="A school group gathered under large trees"
+        position="50% 62%"
+        kicker="Confidential reporting"
+        title="Submit an Anonymous Complaint"
+        body="Your voice matters. If you have experienced or witnessed harassment, misconduct, unfair treatment, issues involving teachers or staff, service-related problems, or any other concern, you can report it here."
+      />
+
+      <section className="h2-section">
+        <div className="h2-wrap h2-report">
+          <div className="h2-report-intro">
+            <p className="h2-kicker">Anonymous Reporting</p>
+            <h2 className="h2-title">Complaint Form</h2>
+            <p className="h2-muted">
+              Review the reporting rules and terms first. The complaint form will
+              open only after you choose to continue.
             </p>
-            <p>
+            <p className="h2-muted">
               This reporting system is designed to protect your privacy. You are not
               required to provide your name, phone number, email address, account
               information, or other personal identification.
             </p>
+            <ul className="h2-checks">
+              <li>No name required.</li>
+              <li>No phone number required.</li>
+              <li>No email address required.</li>
+              <li>No student or registration ID required.</li>
+              <li>No account identity attached to complaints.</li>
+            </ul>
+          </div>
+          <div id="complaint-form" className="h2-report-main">
+            <ComplaintSubmissionForm locale={locale} />
           </div>
         </div>
       </section>
 
-      <section className="h2-section">
-        <div className="h2-wrap h2-report">
-          <div id="complaint-form" className="h2-report-main">
-            <p className="h2-tag">Complaint Form</p>
-            <p className="h2-caption">
-              Review the reporting rules and terms first. The complaint form will
-              open only after you choose to continue.
-            </p>
-            <div className="h2-report-body">
-              <ComplaintSubmissionForm locale={locale} />
-            </div>
+      <section className="h2-section is-tint">
+        <div className="h2-wrap">
+          <h2 className="h2-title">How to Submit a Clear and Helpful Complaint</h2>
+          <div className="h2-cards is-three">
+            {[
+              ["Describe what happened clearly and factually.", "Mention when and where it happened, if known."],
+              ["Identify relevant roles or positions, if appropriate.", "Explain the impact, if relevant."],
+              ["Distinguish personal experiences from information heard from others.", "Avoid unsupported accusations, insults, offensive language, and unnecessary personal information."],
+            ].map((group, index) => (
+              <div key={group[0]} className="h2-card">
+                <span className="h2-num">0{index + 1}</span>
+                <ul className="h2-tips">
+                  {group.map((tip) => (
+                    <li key={tip}>{tip}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
+          <p className="h2-muted">
+            Formal language and supporting evidence are not required. Please
+            provide the most accurate information you can.
+          </p>
+        </div>
+      </section>
 
-          <aside className="h2-report-aside">
-            <section className="h2-note is-green">
-              <h2>Anonymous Reporting</h2>
-              <ul className="h2-checks">
-                <li>No name required.</li>
-                <li>No phone number required.</li>
-                <li>No email address required.</li>
-                <li>No student or registration ID required.</li>
-                <li>No account identity attached to complaints.</li>
-              </ul>
-            </section>
-
-            <section className="h2-note">
-              <h2>How to Submit a Clear and Helpful Complaint</h2>
-              <ul>
-                <li>Describe what happened clearly and factually.</li>
-                <li>Mention when and where it happened, if known.</li>
-                <li>Identify relevant roles or positions, if appropriate.</li>
-                <li>Explain the impact, if relevant.</li>
-                <li>Distinguish personal experiences from information heard from others.</li>
-                <li>Avoid unsupported accusations, insults, offensive language, and unnecessary personal information.</li>
-              </ul>
-              <p>
-                Formal language and supporting evidence are not required. Please
-                provide the most accurate information you can.
-              </p>
-            </section>
-
-            <section className="h2-note is-amber">
-              <h2>Privacy notice</h2>
-              <p>
-                We do not request or associate an account identity with this form.
-                Standard hosting and security systems may process technical request
-                data to protect the service; this information is not added to the
-                complaint record. Absolute anonymity cannot be guaranteed across
-                every external network or device.
-              </p>
-            </section>
-          </aside>
+      <section className="h2-section is-dark">
+        <div className="h2-wrap">
+          <h2 className="h2-title">Privacy notice</h2>
+          <p className="h2-muted">
+            We do not request or associate an account identity with this form.
+            Standard hosting and security systems may process technical request
+            data to protect the service; this information is not added to the
+            complaint record. Absolute anonymity cannot be guaranteed across
+            every external network or device.
+          </p>
         </div>
       </section>
     </div>

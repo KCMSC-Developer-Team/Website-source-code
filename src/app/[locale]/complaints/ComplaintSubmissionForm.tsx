@@ -48,7 +48,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
 
   if (referenceId) {
     return (
-      <section className="h2-note is-green" aria-live="polite">
+      <section className="h2-card h2-panel" aria-live="polite">
         <p className="h2-kicker">
           Submission complete
         </p>
@@ -84,7 +84,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   if (!started) {
     return (
       <section className="space-y-4 sm:space-y-6" aria-labelledby="complaint-terms-heading">
-        <div className="h2-note">
+        <div className="h2-card h2-panel">
           <p className="h2-kicker">
             Review before continuing
           </p>
@@ -101,7 +101,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
           </ul>
         </div>
 
-        <div className="h2-note is-amber">
+        <div className="h2-card h2-panel">
           <h3>Privacy and submission terms</h3>
           <p>
             This form does not request your name, phone number, email address,
@@ -130,7 +130,7 @@ export function ComplaintSubmissionForm({ locale }: { locale: "en" | "bn" }) {
   }
 
   return (
-    <form ref={formRef} onSubmit={submit} className="space-y-4 sm:space-y-6" noValidate={false}>
+    <form ref={formRef} onSubmit={submit} className="h2-card h2-panel space-y-4 sm:space-y-6" noValidate={false}>
       <div className="hidden" aria-hidden="true">
         <label>
           Website
