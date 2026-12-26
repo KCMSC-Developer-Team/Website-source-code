@@ -370,7 +370,8 @@ export function Navbar({ locale }: { locale: Locale }) {
         }
         directionDistance.current += Math.abs(delta);
         if (directionDistance.current >= 14) {
-          setShowTopbar(nextDirection === "up");
+          // Stay visible until the page has scrolled past the bar, or a gap shows under the header.
+          setShowTopbar(nextDirection === "up" || currentY <= 38);
           directionDistance.current = 0;
         }
       }
@@ -433,7 +434,7 @@ export function Navbar({ locale }: { locale: Locale }) {
     <>
       <header
         ref={headerRef}
-        className={`kc-site-header sticky top-0 z-50 border-b backdrop-blur transition-[background-color,border-color] duration-[360ms] ease-in-out ${
+        className={`kc-site-header sticky top-0 z-50 border-b backdrop-blur transition-[background-color,border-color,transform] duration-[360ms] ease-in-out ${
           !showTopbar
             ? "is-topbar-hidden border-white/10 bg-[#176b45]"
             : "border-[#d9d8cf] bg-[#fffdf8]/95"

@@ -441,10 +441,17 @@ summary {
 }
 .kc-topbar {
   height: 38px;
-  transition: height 360ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.kc-topbar.is-hidden {
-  height: 0;
+/* Slide the header up instead of shrinking it. Changing its height moves the page,
+   which reads as a new scroll and makes the top bar flicker open and shut. */
+@media (min-width: 641px) {
+  .kc-site-header.is-topbar-hidden {
+    transform: translateY(-38px);
+  }
+  .kc-site-header.is-topbar-hidden .kc-mega-panel {
+    max-height: calc(100vh - 72px);
+    max-height: calc(100dvh - 72px);
+  }
 }
 .kc-topbar-content {
   opacity: 1;
@@ -516,6 +523,11 @@ summary {
   top: 100%;
   left: 0;
   width: 100%;
+  /* Never taller than the screen, so the open menu cannot lengthen the page. */
+  max-height: calc(100vh - 110px);
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 42px clamp(24px, 5.5vw, 84px) 46px;
   color: #fffdf8;
   background: #075d3e;
@@ -1305,11 +1317,6 @@ body {
   }
   .kc-site-header.is-topbar-hidden .kc-navbar-menu {
     border-color: #d9d8cf;
-  }
-  .kc-topbar,
-  .kc-topbar.is-hidden {
-    height: 38px;
-    transition: none;
   }
   .kc-topbar-content,
   .kc-topbar.is-hidden .kc-topbar-content {
