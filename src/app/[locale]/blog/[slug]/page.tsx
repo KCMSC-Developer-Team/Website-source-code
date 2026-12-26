@@ -1,6 +1,9 @@
 import { publicPageMetadata } from "@/lib/seo";
 import sanitizeHtml from "sanitize-html";
 import { notFound } from "next/navigation";
+import Link from "next/link";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import BloggerAvatar from "@/components/blog/BloggerAvatar";
 import { isLocale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
@@ -48,47 +51,35 @@ export default async function BlogArticlePage({
     })
     .catch(() => {});
 
+  const locale = (await params).locale;
+  const bn = locale === "bn";
+  const voice = article.author.type === "STUDENT" ? (bn ? "শিক্ষার্থীর লেখা" : "Student voice") : bn ? "শিক্ষকের লেখা" : "Faculty perspective";
+  const date = article.publishedAt?.toLocaleDateString(bn ? "bn-BD" : "en-GB", { dateStyle: "long" });
+
   return (
-    <article className="mx-auto max-w-3xl px-5 py-14 sm:py-20">
-      <p className="text-xs font-bold uppercase tracking-[.18em] text-[#176b45]">
-        KCMSC Journal ·{" "}
-        {article.author.type === "STUDENT"
-          ? "Student voice"
-          : "Faculty perspective"}
-      </p>
-      <h1 className="mt-5 font-serif text-4xl font-medium leading-tight tracking-tight sm:text-6xl">
-        {article.title}
-      </h1>
-      {article.excerpt && (
-        <p className="mt-6 text-lg leading-8 text-[#667066]">
-          {article.excerpt}
-        </p>
-      )}
-      <div className="mt-7 flex items-center gap-3 border-y border-[#e3e5dd] py-4">
-        <BloggerAvatar
-          name={article.author.displayName}
-          photoUrl={article.author.photoUrl}
-          className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-[#e7efe5] font-serif text-lg text-[#176b45]"
-        />
-        <div>
-          <p className="text-sm font-semibold">{article.author.displayName}</p>
-          <p className="mt-1 text-xs text-[#69716b]">
-            {article.publishedAt?.toLocaleDateString(
-              (await params).locale === "bn" ? "bn-BD" : "en-GB",
-              { dateStyle: "long" },
-            )}
-          </p>
-        </div>
-      </div>
-      {article.featuredImage && (
-        <img
-          src={article.featuredImage}
-          alt=""
-          className="mt-8 max-h-[520px] w-full rounded-2xl object-cover"
-        />
-      )}
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/student-life/student_trip3.jpg"
+        imageAlt={bn ? "শিক্ষা সফরে গাছের নিচে শিক্ষার্থীরা" : "Students together under the trees on a school trip"}
+        position="50% 90%"
+        kicker={`KCMSC Journal · ${voice}`}
+        title={article.title}
+      />
+
+      <article className="h2-section">
+        <div className="h2-wrap h2-article">
+          <Link href={`/${locale}/blog`} className="h2-link">← {bn ? "ব্লগে ফিরে যান" : "Back to the blog"}</Link>
+          <div className="h2-byline is-large">
+            <BloggerAvatar name={article.author.displayName} photoUrl={article.author.photoUrl} className="h2-byline-photo" />
+            <span>{article.author.displayName}<small>{date}</small></span>
+          </div>
+          {article.excerpt ? <p className="h2-lede">{article.excerpt}</p> : null}
+          {article.featuredImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={article.featuredImage} alt="" className="h2-article-image" />
+          ) : null}
       <div
-        className="blog-article-content mt-10"
+        className="blog-article-content"
         dangerouslySetInnerHTML={{
           __html: sanitizeHtml(article.content, {
             allowedTags: [
@@ -116,7 +107,10 @@ export default async function BlogArticlePage({
           }),
         }}
       />
-      <style>{`.blog-article-content{font-size:17px;line-height:1.9;color:#333b34;overflow-wrap:anywhere}.blog-article-content h2{font-family:var(--font-heading),var(--font-bangla-heading),'Noto Serif Bengali',sans-serif;font-size:1.8rem;margin:2rem 0 .8rem}.blog-article-content h3{font-size:1.35rem;font-weight:700;margin:1.5rem 0 .6rem}.blog-article-content p{margin:1rem 0}.blog-article-content ul{list-style:disc;padding-left:1.5rem}.blog-article-content ol{list-style:decimal;padding-left:1.5rem}.blog-article-content img{max-width:100%;height:auto;border-radius:12px;margin:1.5rem auto}.blog-article-content blockquote{border-left:3px solid #b59a4a;padding-left:1rem;color:#59665b;font-style:italic}`}</style>
-    </article>
+      {/* Set as HTML so quotes in the CSS do not break hydration. */}
+          <style dangerouslySetInnerHTML={{ __html: `.blog-article-content{font-size:17px;line-height:1.9;color:#333b34;overflow-wrap:anywhere}.blog-article-content h2{font-family:var(--font-heading),var(--font-bangla-heading),'Noto Serif Bengali',sans-serif;font-size:1.8rem;margin:2rem 0 .8rem}.blog-article-content h3{font-size:1.35rem;font-weight:700;margin:1.5rem 0 .6rem}.blog-article-content p{margin:1rem 0}.blog-article-content ul{list-style:disc;padding-left:1.5rem}.blog-article-content ol{list-style:decimal;padding-left:1.5rem}.blog-article-content img{max-width:100%;height:auto;border-radius:12px;margin:1.5rem auto}.blog-article-content blockquote{border-left:3px solid #b59a4a;padding-left:1rem;color:#59665b;font-style:italic}` }} />
+        </div>
+      </article>
+    </div>
   );
 }
