@@ -86,7 +86,7 @@ export default async function NoticeDetailPage({
                     <figure key={url}>
                       <a href={src} target="_blank" rel="noreferrer">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={src} alt={`${title} ${i + 1}`} />
+                        <img src={`${src}?w=1080`} decoding="async" alt={`${title} ${i + 1}`} />
                       </a>
                       <figcaption>
                         <a href={src} target="_blank" rel="noreferrer" className="h2-link">

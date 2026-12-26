@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { UploadImage } from "@/components/notices/UploadImage";
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { formatNoticeDate } from "@/lib/notice-format";
@@ -104,12 +104,10 @@ function NewsCard({
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-[#dce4dc] bg-white shadow-[0_8px_24px_-16px_rgba(18,76,54,.22)] transition duration-300 hover:-translate-y-1 hover:border-[#9bb9a5] hover:shadow-[0_18px_36px_-18px_rgba(18,76,54,.28)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#176b45]"
     >
       <div className="relative aspect-[16/9] overflow-hidden bg-[#e6ece6]">
-        <Image
+        <UploadImage
           src={getPublicUploadUrl(image)}
           alt={title}
           fill
-          // Uploads are served at runtime from another origin, which the image optimizer rejects.
-          unoptimized
           sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
           className="object-cover transition duration-500 group-hover:scale-[1.035]"
         />

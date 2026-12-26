@@ -136,7 +136,10 @@ const nextConfig = {
 
   images: {
     // Add the eventual blob/CDN storage domain here when configured.
-    formats: ["image/avif", "image/webp"],
+    // WebP encodes far faster than AVIF, and resized copies are kept for 30 days instead of 60 seconds.
+    formats: ["image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     remotePatterns: [
       { protocol: "https", hostname: "update.kcmsc.edu.bd", pathname: "/uploads/**" },
       { protocol: "https", hostname: "kcmsc.edu.bd", pathname: "/uploads/**" },

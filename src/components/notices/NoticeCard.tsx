@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Notice } from "@prisma/client";
 import type { Locale } from "@/i18n/config";
 import { formatNoticeDate } from "@/lib/notice-format";
 import { getPublicUploadUrl } from "@/lib/notice-image-url";
+import { UploadImage } from "./UploadImage";
 
 export function NoticeCard({ notice, locale, featured = false }: { notice: Notice; locale: Locale; featured?: boolean }) {
   const isBn = locale === "bn";
@@ -19,11 +19,11 @@ export function NoticeCard({ notice, locale, featured = false }: { notice: Notic
     <Link href={`/${locale}/notices/${notice.id}`} className={featured ? "h2-notice is-featured" : "h2-notice"}>
       {image ? (
         <span className="h2-notice-media">
-          <Image
+          <UploadImage
             src={getPublicUploadUrl(image)}
             alt={title}
             fill
-            unoptimized
+            priority={featured}
             sizes={featured ? "(min-width: 900px) 55vw, 100vw" : "(min-width: 900px) 380px, 100vw"}
           />
         </span>

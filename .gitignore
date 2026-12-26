@@ -25,3 +25,4 @@ public/uploads/
 # Runtime uploads live on persistent VPS storage, not in Git
 storage/uploads/
 !storage/uploads/.gitkeep
+storage/cache/
