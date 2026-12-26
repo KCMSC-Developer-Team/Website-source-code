@@ -5,7 +5,7 @@ import { formatNoticeDate } from "@/lib/notice-format";
 import { getPublicUploadUrl } from "@/lib/notice-image-url";
 import { UploadImage } from "./UploadImage";
 
-export function NoticeCard({ notice, locale, featured = false }: { notice: Notice; locale: Locale; featured?: boolean }) {
+export function NoticeCard({ notice, locale, featured = false, label }: { notice: Notice; locale: Locale; featured?: boolean; label?: string }) {
   const isBn = locale === "bn";
   const title = isBn ? notice.titleBn : notice.titleEn;
   const body = isBn ? notice.bodyBn : notice.bodyEn;
@@ -30,6 +30,7 @@ export function NoticeCard({ notice, locale, featured = false }: { notice: Notic
       ) : null}
       <span className="h2-notice-body">
         {featured ? <span className="h2-kicker">{isBn ? "সর্বশেষ আপডেট" : "Latest update"}</span> : null}
+        {label ? <span className="h2-kicker">{label}</span> : null}
         {date ? <time>{date}</time> : null}
         <h3>{title}</h3>
         <p>{body}</p>
