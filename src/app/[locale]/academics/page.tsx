@@ -5,9 +5,9 @@ import { notFound } from "next/navigation";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
 import { Reveal } from "@/components/home/Reveal";
-import { SubpageHero, SubpageIntro } from "@/components/subpage/SubpageKit";
-import { AchievementTicker } from "@/components/achievements/AchievementTicker";
+import { SubHero } from "@/components/home/SubHero";
 import { syllabusGroups } from "@/content/syllabus";
+import "@/components/home/home.css";
 
 type Entry = {
   year: string;
@@ -36,37 +36,6 @@ async function getAchievementEntries(
   } catch {
     return fallback;
   }
-}
-
-/* =========================================================
-   HIGH-RESOLUTION IMAGE
-========================================================= */
-
-function ClearImage({
-  src,
-  alt,
-  className = "",
-  priority = false,
-  sizes = "100vw",
-}: {
-  src: string;
-  alt: string;
-  className?: string;
-  priority?: boolean;
-  sizes?: string;
-}) {
-  return (
-    <Image
-      src={src}
-      alt={alt}
-      fill
-      priority={priority}
-      unoptimized
-      quality={100}
-      sizes={sizes}
-      className={className}
-    />
-  );
 }
 
 /* =========================================================
@@ -118,7 +87,7 @@ const copy = {
     classroomTitle: "The daily work behind the results.",
     classroomBody:
       "Academic life is built through ordinary days: lessons, questions, practice, feedback and the steady progression from one class to the next.",
-    classroomAlt: "KCMSC students at a book fair",
+    classroomAlt: "KCMSC students in a classroom",
 
     journeyKicker: "The academic journey",
     journeyTitle: "From Play Group to Grade XII.",
@@ -214,7 +183,7 @@ const copy = {
     classroomTitle: "ফলাফলের পেছনের প্রতিদিনের কাজ।",
     classroomBody:
       "শিক্ষাব্যবস্থা তৈরি হয় প্রতিদিনের ছোট ছোট কাজ দিয়ে: পাঠ, প্রশ্ন, অনুশীলন, feedback এবং এক শ্রেণি থেকে পরের শ্রেণিতে ধারাবাহিক অগ্রগতি।",
-    classroomAlt: "কেসিএমএসসির শিক্ষার্থীরা বইমেলায়",
+    classroomAlt: "কেসিএমএসসির শিক্ষার্থীরা শ্রেণিকক্ষে",
 
     journeyKicker: "শিক্ষাব্যবস্থা যাত্রা",
     journeyTitle: "Play Group থেকে Grade XII।",
@@ -307,46 +276,6 @@ const results = [
   },
 ] as const;
 
-/* =========================================================
-   PASS RATE (green ring, matches the site palette)
-========================================================= */
-
-function PassRate({ rate, label }: { rate: number; label: string }) {
-  const degrees = rate * 3.6;
-
-  return (
-    <div
-      className="relative h-24 w-24 shrink-0 rounded-full"
-      style={{
-        background: `conic-gradient(#1f8a5b 0deg ${degrees}deg, #e6eae7 ${degrees}deg 360deg)`,
-      }}
-    >
-      <div className="absolute inset-[7px] flex flex-col items-center justify-center rounded-full bg-[#fffdf8]">
-        <span className="font-heading text-xl text-[#124c36]">{rate}%</span>
-        <span className="mt-1 text-[10px] font-semibold uppercase tracking-[.14em] text-[#69716b]">{label}</span>
-      </div>
-    </div>
-  );
-}
-
-/* =========================================================
-   SHARED BLOCKS (same language as the landing page)
-========================================================= */
-
-/** Grey arch that rises inside a panel and fills it green on hover. */
-function ArchBackdrop() {
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute left-1/2 top-[35%] -z-10 h-[260px] w-[260px] -translate-x-1/2 rounded-t-full bg-[#dfe2e0] transition-[transform,background-color] duration-700 ease-out will-change-transform group-hover:scale-[4] group-hover:bg-[#176b45]"
-    />
-  );
-}
-
-/* =========================================================
-   PAGE
-========================================================= */
-
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
   const locale = rawLocale === "bn" ? "bn" as const : "en" as const;
@@ -386,8 +315,8 @@ export default async function AcademicsPage({
       body: t.juniorBody,
       classes: t.juniorClasses,
       staff: t.juniorStaff,
-      image: "/kcmsc/media/vibrant_student_life2.jpg",
-      alt: "KCMSC students during school life",
+      image: "/kcmsc/media/IMG-20230807-WA0029.jpg",
+      alt: "Young KCMSC students at an educational aids fair",
     },
     {
       number: "02",
@@ -396,442 +325,217 @@ export default async function AcademicsPage({
       body: t.seniorBody,
       classes: t.seniorClasses,
       staff: t.seniorStaff,
-      image: "/kcmsc/media/students_at_library.jpg",
-      alt: "KCMSC students studying in the library",
+      image: "/kcmsc/media/vibrant_student_life.jpg",
+      alt: "Senior KCMSC students together at school",
     },
   ];
 
+  const bn = locale === "bn";
+
+  const head = (kicker: string, title: string, body: string) => (
+    <div className="h2-head">
+      <div>
+        <p className="h2-kicker">{kicker}</p>
+        <h2 className="h2-title">{title}</h2>
+      </div>
+      <p>{body}</p>
+    </div>
+  );
+
   return (
-    <div className="kc-sub-page" data-no-reveal>
-      {/* =====================================================
-          HERO — shared subpage hero (same as About and Leadership)
-      ===================================================== */}
-      <SubpageHero
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/media/team3.jpg"
+        imageAlt="KCMSC students working together in the school courtyard"
+        position="50% 34%"
         kicker={t.kicker}
         title={t.heroTitle}
         body={t.heroBody}
-        image="/kcmsc/media/teacher_taking_class.jpg"
-        imageAlt={t.heroAlt}
-        priority
         actions={
           <>
-            <a
-              href="#results"
-              className="inline-flex items-center rounded-full bg-[#1f8a5b] px-5 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-[#124c36]"
-            >
-              {t.explore}
-            </a>
-            <Link
-              href={`/${locale}/admissions`}
-              className="inline-flex items-center rounded-full border border-white/35 px-5 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-white/10"
-            >
-              {t.admissions}
-            </Link>
+            <a href="#journey" className="h2-pill is-light">{t.explore}</a>
+            <Link href={`/${locale}/admissions`} className="h2-pill is-outline">{t.admissions}</Link>
           </>
         }
       />
 
-      {/* =====================================================
-          AT A GLANCE — white cards overlapping the hero, green wave on hover
-      ===================================================== */}
-      <section aria-label={t.overview} className="px-4 pt-16 sm:px-6 lg:px-8">
-        <div className="mx-auto grid max-w-[1180px] grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {glance.map((item, index) => (
-            <Reveal key={item.label} delay={index * 110} className="h-full">
-              <div className="group relative isolate flex h-full min-h-[150px] cursor-default select-none flex-col justify-between overflow-hidden rounded-2xl border border-[#e4e2da] bg-white px-5 py-5 shadow-[var(--kc-shadow-lift)] sm:px-6">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 bg-[#176b45] [clip-path:ellipse(0%_0%_at_50%_100%)] transition-[clip-path] duration-[900ms] ease-out group-hover:[clip-path:ellipse(150%_150%_at_50%_100%)]"
-                />
-
-                <div className="flex items-start justify-between">
-                  <span className="font-heading text-sm tabular-nums text-[#8a948e] transition-colors duration-700 group-hover:text-white/70">
-                    {`0${index + 1}`}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="grid h-7 w-7 place-items-center rounded-full bg-[#e6eae7] transition-colors duration-700 group-hover:bg-white"
-                  >
-                    <span className="h-2 w-2 rounded-full bg-[#176b45]" />
-                  </span>
-                </div>
-
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-[#1f8a5b] transition-colors duration-700 group-hover:text-white/85 sm:text-xs">
-                    {item.label}
-                  </p>
-                  <p className="mt-2 break-words font-heading text-[clamp(1.5rem,2.3vw,2.1rem)] leading-tight tracking-[-.01em] text-[#124c36] transition-colors duration-700 group-hover:text-white">
-                    {item.value}
-                  </p>
-                  <p className="mt-1 text-[11px] uppercase tracking-[.14em] text-[#747b74] transition-colors duration-700 group-hover:text-white/70">
-                    {item.detail}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-          ))}
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <p className="h2-kicker">{t.overview}</p>
+          <p className="h2-caption">{t.heroNote}</p>
+          <dl className="h2-stats is-four">
+            {glance.map((item) => (
+              <div key={item.label}><dt>{item.label}<br />{item.detail}</dt><dd>{item.value}</dd></div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* =====================================================
-          ACADEMIC STRUCTURE — wing panels with the arch fill
-      ===================================================== */}
-      <section className="py-20 lg:py-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro kicker={t.structure} title={t.structureTitle} body={t.structureBody} />
-
-          <div className="mt-12 grid gap-5 lg:grid-cols-2">
+      <section className="h2-section is-tint">
+        <div className="h2-wrap">
+          {head(t.structure, t.structureTitle, t.structureBody)}
+          <div className="h2-cards is-flush">
             {wings.map((wing, index) => (
-              <Reveal key={wing.number} delay={index * 120} className="h-full">
-                <article className="kc-sub-panel group flex h-full flex-col overflow-hidden sm:flex-row">
-                  <div className="relative min-h-[240px] overflow-hidden sm:w-[40%] sm:min-h-full">
-                    <ClearImage
-                      src={wing.image}
-                      alt={wing.alt}
-                      sizes="(min-width: 1024px) 25vw, 100vw"
-                      className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#082b20]/60 via-transparent to-transparent" />
-                    <span className="absolute bottom-5 left-5 font-heading text-5xl text-white/85">{wing.number}</span>
-                  </div>
-
-                  <div className="relative isolate flex flex-1 flex-col overflow-hidden p-7 sm:p-8">
-                    <ArchBackdrop />
-
-                    <span className="kc-sub-year self-start transition-colors duration-700 group-hover:bg-white/90">
-                      {wing.eyebrow}
-                    </span>
-                    <h3 className="mt-5 font-heading text-3xl text-[#124c36] transition-colors duration-700 group-hover:text-white sm:text-4xl">
-                      {wing.title}
-                    </h3>
-                    <p className="mt-4 text-[15px] leading-7 text-[#58645c] transition-colors duration-700 group-hover:text-white/90">
-                      {wing.body}
-                    </p>
-
-                    <div className="mt-auto border-t border-[#d9d8cf] pt-5 transition-colors duration-700 group-hover:border-white/25">
-                      <div className="flex items-start justify-between gap-5">
-                        <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-[.18em] text-[#1f8a5b] transition-colors duration-700 group-hover:text-white/85">
-                            Classes
-                          </p>
-                          <p className="mt-2 text-xs text-[#58645c] transition-colors duration-700 group-hover:text-white/90">
-                            {wing.classes}
-                          </p>
-                        </div>
-                        <span className="max-w-[200px] text-right text-[11px] font-semibold uppercase leading-4 tracking-[.1em] text-[#176b45] transition-colors duration-700 group-hover:text-white">
-                          {wing.staff}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
+              <Reveal key={wing.number} delay={index * 100} className="h2-card h2-photo-card">
+                <div className="h2-media">
+                  <Image src={wing.image} alt={wing.alt} fill sizes="(min-width: 640px) 560px, 100vw" />
+                </div>
+                <p className="h2-tag">{wing.eyebrow}</p>
+                <h3>{wing.title}</h3>
+                <p>{wing.body}</p>
+                <dl className="h2-facts">
+                  <div><dt>{bn ? "শ্রেণি" : "Classes"}</dt><dd>{wing.classes}</dd></div>
+                  <div><dt>{bn ? "শিক্ষক" : "Teaching staff"}</dt><dd>{wing.staff}</dd></div>
+                </dl>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* =====================================================
-          CLASSROOM — green band with photo
-      ===================================================== */}
-      <section className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <Reveal>
-            <div className="kc-faculty-band grid overflow-hidden rounded-[32px] lg:grid-cols-[1fr_1fr]">
-              <div className="flex flex-col justify-center p-8 sm:p-12 lg:p-14">
-                <p className="kc-sub-hero-kicker">{t.classroomKicker}</p>
-                <h2 className="mt-4 font-heading text-[clamp(2.2rem,4vw,3.6rem)] font-normal leading-[1.02] tracking-[-.03em]">
-                  {t.classroomTitle}
-                </h2>
-                <p className="mt-6 max-w-lg text-[15px] leading-7 text-white/75">{t.classroomBody}</p>
-
-                <div className="mt-10 grid grid-cols-2 gap-6 border-t border-white/15 pt-6">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[.16em] text-white/50">{t.schoolHours}</p>
-                    <p className="mt-2 font-heading text-lg leading-tight sm:text-xl">{t.schoolHoursValue}</p>
-                  </div>
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[.16em] text-white/50">Days</p>
-                    <p className="mt-2 font-heading text-lg leading-tight sm:text-xl">{t.schoolHoursDetail}</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="relative min-h-[320px] lg:min-h-[480px]">
-                <ClearImage
-                  src="/kcmsc/media/students_at_bookfair.jpg"
-                  alt={t.classroomAlt}
-                  priority
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover object-center"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#082b20]/40 via-transparent to-transparent" />
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* =====================================================
-          ACADEMIC JOURNEY — class rows in a rounded panel
-      ===================================================== */}
-      <section className="pb-20 lg:pb-28">
-        <div className="mx-auto grid max-w-[1180px] gap-12 px-5 sm:px-8 lg:grid-cols-[.72fr_1.28fr] lg:items-start lg:px-10">
-          <Reveal>
-            <p className="kc-classic-kicker">{t.journeyKicker}</p>
-            <h2 className="kc-classic-title mt-3">{t.journeyTitle}</h2>
-            <p className="mt-5 max-w-md text-[15px] leading-7 text-[#69716b]">{t.journeyBody}</p>
-          </Reveal>
-
-          <Reveal delay={120}>
-            <div className="kc-sub-panel divide-y divide-[#e4e2da] overflow-hidden p-2 sm:p-3">
-              {classes.map(([name, age], index) => (
-                <div
-                  key={name}
-                  className="grid grid-cols-[40px_1fr_auto] items-center gap-3 rounded-2xl px-4 py-4 transition-colors duration-500 hover:bg-[#eef6f1] sm:grid-cols-[56px_1fr_220px] sm:px-6"
-                >
-                  <span className="text-[12px] font-bold tracking-[.15em] text-[#c9a83f]">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <span className="font-heading text-lg text-[#124c36] sm:text-xl">{name}</span>
-                  <span className="text-right text-[11px] uppercase tracking-[.1em] text-[#69716b]">{age}</span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* =====================================================
-          RESULTS
-      ===================================================== */}
-      <section id="results" className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro kicker={t.resultsKicker} title={t.resultsTitle} body={t.resultsBody} />
-
-          <div className="mt-12 grid gap-5 lg:grid-cols-2">
-            {results.map((result, index) => (
-              <Reveal key={result.exam} delay={index * 120} className="h-full">
-                <article className="kc-sub-panel flex h-full flex-col p-7 sm:p-9">
-                  <div className="flex items-start justify-between gap-5">
-                    <div>
-                      <span className="kc-sub-year">{result.year}</span>
-                      <h3 className="mt-4 font-heading text-4xl text-[#124c36]">{result.exam}</h3>
-                    </div>
-                    <PassRate rate={result.rate} label={t.passRate} />
-                  </div>
-
-                  <div className="mt-8 grid grid-cols-3 border-t border-[#e4e2da] pt-5">
-                    {[
-                      [t.appeared, result.appeared],
-                      [t.passed, result.passed],
-                      [t.gpa5, result.gpa],
-                    ].map(([label, value], position) => (
-                      <div key={label} className={position ? "border-l border-[#e4e2da] pl-4" : ""}>
-                        <p className="text-[11px] uppercase tracking-[.13em] text-[#747b74]">{label}</p>
-                        <p
-                          className={`mt-2 font-heading text-2xl ${
-                            position === 2 ? "text-[#1f8a5b]" : "text-[#124c36]"
-                          }`}
-                        >
-                          {value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-              </Reveal>
-            ))}
+      <section className="h2-section is-dark">
+        <Reveal className="h2-wrap h2-split is-middle">
+          <div>
+            <p className="h2-kicker">{t.classroomKicker}</p>
+            <h2 className="h2-title">{t.classroomTitle}</h2>
+            <p className="h2-muted">{t.classroomBody}</p>
+            <dl className="h2-facts">
+              <div><dt>{t.schoolHours}</dt><dd>{t.schoolHoursValue}</dd></div>
+              <div><dt>{bn ? "দিন" : "Days"}</dt><dd>{t.schoolHoursDetail}</dd></div>
+            </dl>
           </div>
-
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[.14em] text-[#858a83]">{t.resultNote}</p>
-        </div>
-      </section>
-
-      {/* =====================================================
-          CURRICULUM — green panel, numbered rows
-      ===================================================== */}
-      <section className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <Reveal>
-            <div className="kc-faculty-band rounded-[32px] p-8 sm:p-12 lg:p-14">
-              <div className="grid gap-12 lg:grid-cols-[.68fr_1.32fr]">
-                <div>
-                  <p className="kc-sub-hero-kicker">{t.curriculumKicker}</p>
-                  <h2 className="mt-4 font-heading text-[clamp(2.2rem,4vw,3.4rem)] font-normal leading-[1.02] tracking-[-.03em]">
-                    {t.curriculumTitle}
-                  </h2>
-                  <p className="mt-6 max-w-md text-[15px] leading-7 text-white/70">{t.curriculumBody}</p>
-                </div>
-
-                <div className="border-t border-white/15">
-                  {t.curriculumItems.map(([number, title, body]) => (
-                    <div
-                      key={number}
-                      className="grid gap-4 border-b border-white/15 py-6 sm:grid-cols-[45px_190px_1fr] sm:items-start"
-                    >
-                      <span className="text-[12px] font-bold tracking-[.16em] text-[#6fe0a9]">{number}</span>
-                      <h3 className="font-heading text-xl">{title}</h3>
-                      <p className="text-sm leading-6 text-white/65">{body}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* =====================================================
-          SYLLABUS (shared source with the Downloads library)
-      ===================================================== */}
-      <section className="pb-20 lg:pb-28" aria-labelledby="syllabus-heading">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro
-            kicker={locale === "bn" ? "সিলেবাস" : "Syllabus"}
-            title={locale === "bn" ? "একাডেমিক সিলেবাস ২০২৫।" : "Academic syllabus 2025."}
-            body={
-              locale === "bn"
-                ? "প্রতিটি শ্রেণির সিলেবাস বাংলা বা ইংরেজি ভার্সনে ডাউনলোড করুন।"
-                : "Download the syllabus for each class, in the Bangla or English Version."
-            }
-          />
-
-          <div className="mt-12 grid gap-10 md:grid-cols-2">
-            {syllabusGroups.map((group) => (
-              <div key={group.id}>
-                <h3 className="font-heading text-2xl text-[#124c36]">
-                  {locale === "bn" ? group.titleBn : group.titleEn}
-                </h3>
-                <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                  {group.items.map((item) => (
-                    <a
-                      key={item.href}
-                      href={item.href}
-                      download
-                      className="kc-sub-panel flex items-center justify-between gap-4 px-5 py-4 font-medium text-[#124c36] hover:text-[#176b45]"
-                    >
-                      <span>{locale === "bn" ? item.labelBn : item.label}</span>
-                      <span aria-hidden="true" className="text-[#1f8a5b]">↓</span>
-                    </a>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          ACHIEVEMENTS
-      ===================================================== */}
-      <section className="pb-20 lg:pb-28">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          <SubpageIntro kicker={t.beyondKicker} title={t.beyondTitle} body={t.beyondBody} />
-
-          <div className="mt-12 grid gap-5 lg:grid-cols-[.8fr_1.2fr]">
-            <Reveal className="h-full">
-              <div className="group relative min-h-[360px] overflow-hidden rounded-[28px] bg-[#124c36] lg:h-full">
-                <ClearImage
-                  src="/kcmsc/media/ict_olympiad_at_kc.jpg"
-                  alt={
-                    locale === "bn"
-                      ? "কেসিএমএসসির শিক্ষার্থীদের অলিম্পিয়াডে অংশগ্রহণ"
-                      : "KCMSC students at an ICT Olympiad"
-                  }
-                  sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#082b20]/90 via-[#082b20]/15 to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 p-7 sm:p-8">
-                  <p className="kc-sub-hero-kicker">{t.highlights}</p>
-                  <p className="mt-3 max-w-sm font-heading text-2xl leading-tight text-white">
-                    {locale === "bn"
-                      ? "শেখার সুযোগ শ্রেণিকক্ষের বাইরেও আছে।"
-                      : "Another classroom begins beyond the classroom."}
-                  </p>
-                </div>
-              </div>
-            </Reveal>
-
-            <Reveal delay={120} className="h-full">
-              {featuredEntries.length ? (
-                  <AchievementTicker
-                    items={featuredEntries}
-                    ariaLabel={locale === "bn" ? "সাম্প্রতিক অর্জনের তালিকা" : "Recent achievements"}
-                  />
-                ) : (
-                  <div className="kc-sub-panel p-8">
-                    <p className="text-sm leading-6 text-[#69716b]">{t.noEntries}</p>
-                  </div>
-                )}
-            </Reveal>
-          </div>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#e4e2da] pt-5">
-            <p className="text-[11px] uppercase tracking-[.14em] text-[#858a83]">
-              {entries.length} {locale === "bn" ? "টি প্রকাশিত রেকর্ড" : "published records"}
-            </p>
-
-            <Link href={`/${locale}/achievements`} className="kc-classic-link">
-              {t.allAchievements}
-              <span>↗</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          END CAP — green panel with photo, same as the landing close
-      ===================================================== */}
-      <section className="px-4 pb-20 sm:px-8 sm:pb-28">
-        <Reveal>
-          <div className="kc-dash-hero relative mx-auto grid max-w-[1180px] overflow-hidden rounded-[32px] shadow-lift lg:grid-cols-[1fr_.9fr]">
-            <div className="relative flex flex-col justify-center p-8 sm:p-12">
-              <p className="kc-light-kicker">K C Model School & College</p>
-              <h2 className="mt-4 max-w-xl font-heading text-[clamp(2.1rem,4vw,3.4rem)] font-normal leading-[1.02] tracking-[-.03em]">
-                {locale === "bn"
-                  ? "ফলাফলের পেছনের শিক্ষাজীবনও দেখুন।"
-                  : "See the school life behind the results."}
-              </h2>
-              <p className="mt-5 max-w-md text-[15px] leading-7 text-white/75">
-                {locale === "bn"
-                  ? "শ্রেণিকক্ষ, প্রতিযোগিতা, বন্ধুত্ব ও প্রতিদিনের অভিজ্ঞতাই একটি পূর্ণ শিক্ষাজীবনের অংশ।"
-                  : "Classrooms, competitions, friendships and everyday experiences are all part of the academic journey."}
-              </p>
-
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href={`/${locale}/student-life`}
-                  className="inline-flex rounded-full bg-[#c9a83f] px-5 py-3 text-sm font-semibold text-[#10372a] transition-colors duration-300 hover:bg-[#f2c94c]"
-                >
-                  {t.studentLife}
-                </Link>
-                <Link
-                  href={`/${locale}/admissions`}
-                  className="inline-flex rounded-full border border-white/35 px-5 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-white/10"
-                >
-                  {t.admissions}
-                </Link>
-              </div>
-            </div>
-
-            <div className="relative min-h-[300px] lg:min-h-[420px]">
-              <ClearImage
-                src="/kcmsc/media/winner.jpg"
-                alt={locale === "bn" ? "কেসিএমএসসির শিক্ষার্থীর পুরস্কার অর্জন" : "KCMSC student receiving an award"}
-                sizes="(min-width: 1024px) 45vw, 100vw"
-                className="object-cover object-center"
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#0f4a34]/50 via-transparent to-transparent" />
-              <div className="absolute bottom-5 left-5 rounded-full border border-white/25 bg-[#124c36]/70 px-4 py-2 backdrop-blur-sm">
-                <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-white/85">
-                  K C Model School & College
-                </p>
-              </div>
-            </div>
+          <div className="h2-media h2-portrait">
+            <Image src="/kcmsc/media/vibrant_art_culture.jpg" alt={t.classroomAlt} fill sizes="(min-width: 900px) 40vw, 100vw" />
           </div>
         </Reveal>
+      </section>
+
+      <section id="journey" className="h2-section">
+        <div className="h2-wrap h2-split">
+          <div>
+            <p className="h2-kicker">{t.journeyKicker}</p>
+            <h2 className="h2-title">{t.journeyTitle}</h2>
+            <p className="h2-muted">{t.journeyBody}</p>
+          </div>
+          <ol className="h2-ladder">
+            {classes.map(([name, age], index) => (
+              <li key={name}>
+                <span className="h2-num">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{name}</strong>
+                <em>{age}</em>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section id="results" className="h2-section is-tint">
+        <div className="h2-wrap">
+          {head(t.resultsKicker, t.resultsTitle, t.resultsBody)}
+          <div className="h2-cards is-flush">
+            {results.map((result, index) => (
+              <Reveal key={result.exam} delay={index * 100} className="h2-card">
+                <p className="h2-tag">{result.year}</p>
+                <div className="h2-result">
+                  <h3>{result.exam}</h3>
+                  <p><strong>{result.rate}%</strong>{t.passRate}</p>
+                </div>
+                <dl className="h2-stats">
+                  <div><dt>{t.appeared}</dt><dd>{result.appeared}</dd></div>
+                  <div><dt>{t.passed}</dt><dd>{result.passed}</dd></div>
+                  <div><dt>{t.gpa5}</dt><dd>{result.gpa}</dd></div>
+                </dl>
+              </Reveal>
+            ))}
+          </div>
+          <p className="h2-caption">{t.resultNote}</p>
+        </div>
+      </section>
+
+      <section className="h2-section">
+        <div className="h2-wrap">
+          {head(t.curriculumKicker, t.curriculumTitle, t.curriculumBody)}
+          <div className="h2-cards is-four is-flush">
+            {t.curriculumItems.map(([number, title, body]) => (
+              <div key={number} className="h2-card">
+                <span className="h2-num">{number}</span>
+                <h3>{title}</h3>
+                <p>{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="h2-section is-tint" aria-label={bn ? "সিলেবাস" : "Syllabus"}>
+        <div className="h2-wrap">
+          {head(
+            bn ? "সিলেবাস" : "Syllabus",
+            bn ? "একাডেমিক সিলেবাস ২০২৫।" : "Academic syllabus 2025.",
+            bn ? "প্রতিটি শ্রেণির সিলেবাস বাংলা বা ইংরেজি ভার্সনে ডাউনলোড করুন।" : "Download the syllabus for each class, in the Bangla or English Version.",
+          )}
+          <div className="h2-cards is-flush">
+            {syllabusGroups.map((group) => (
+              <div key={group.id} className="h2-card">
+                <h3>{bn ? group.titleBn : group.titleEn}</h3>
+                <ul className="h2-files">
+                  {group.items.map((item) => (
+                    <li key={item.href}>
+                      <a href={item.href} download>
+                        {bn ? item.labelBn : item.label}
+                        <span aria-hidden="true">↓</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="h2-section">
+        <div className="h2-wrap">
+          {head(t.beyondKicker, t.beyondTitle, t.beyondBody)}
+          <div className="h2-split">
+            <div>
+              <div className="h2-media h2-portrait">
+                <Image src="/kcmsc/media/team1.jpg" alt={bn ? "কেসিএমএসসির ক্রীড়া দল" : "A KCMSC sports team"} fill sizes="(min-width: 900px) 55vw, 100vw" />
+              </div>
+              <p className="h2-caption">{bn ? "শেখার সুযোগ শ্রেণিকক্ষের বাইরেও আছে।" : "Another classroom begins beyond the classroom."}</p>
+            </div>
+            <div>
+              <p className="h2-kicker">{t.highlights}</p>
+              {featuredEntries.length ? (
+                <ul className="h2-records">
+                  {featuredEntries.map((entry) => (
+                    <li key={`${entry.year}-${entry.title}`}>
+                      <small>{entry.year} · {entry.category}</small>
+                      <strong>{entry.title}</strong>
+                      <p>{entry.details}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="h2-muted">{t.noEntries}</p>
+              )}
+              <p className="h2-caption">{entries.length} {bn ? "টি প্রকাশিত রেকর্ড" : "published records"}</p>
+              <Link href={`/${locale}/achievements`} className="h2-link">{t.allAchievements} ↗</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="h2-section is-dark">
+        <div className="h2-wrap">
+          <p className="h2-kicker">K C Model School &amp; College</p>
+          <h2 className="h2-title">{bn ? "ফলাফলের পেছনের শিক্ষাজীবনও দেখুন।" : "See the school life behind the results."}</h2>
+          <p className="h2-muted">{bn ? "শ্রেণিকক্ষ, প্রতিযোগিতা, বন্ধুত্ব ও প্রতিদিনের অভিজ্ঞতাই একটি পূর্ণ শিক্ষাজীবনের অংশ।" : "Classrooms, competitions, friendships and everyday experiences are all part of the academic journey."}</p>
+          <div className="h2-buttons">
+            <Link href={`/${locale}/student-life`} className="h2-pill is-light">{t.studentLife}</Link>
+            <Link href={`/${locale}/admissions`} className="h2-pill is-outline">{t.admissions}</Link>
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -157,14 +157,6 @@ export function Navbar({ locale }: { locale: Locale }) {
           ),
         },
         {
-          href: "class-routine",
-          label: text("Class Routine", "ক্লাস রুটিন"),
-          description: text(
-            "Check class schedules and routine updates.",
-            "ক্লাসের সময়সূচি ও রুটিনের আপডেট দেখুন।",
-          ),
-        },
-        {
           href: "calendar",
           label: text("Academic Calendar", "একাডেমিক ক্যালেন্ডার"),
           description: text(

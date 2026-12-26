@@ -265,15 +265,15 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="mb-14 overflow-hidden rounded-2xl border border-[#D9E2EC] bg-white shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#D9E2EC] px-5 py-6 sm:px-8">
+    <div className="overflow-hidden rounded-2xl border border-[#dcded5] bg-white ">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#dcded5] px-5 py-6 sm:px-8">
         <div>
-          <p className="kc-classic-kicker">{copy.title}</p>
-          <p className="mt-2 text-sm leading-6 text-[#64748B]">
+          <p className="h2-kicker">{copy.title}</p>
+          <p className="mt-2 text-sm leading-6 text-[#626c65]">
             {copy.subtitle}
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#D9E2EC] bg-[#F8FAFC] px-3 py-1.5 text-xs font-medium text-[#176b45]">
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#dcded5] bg-[#f7f5ef] px-3 py-1.5 text-xs font-medium text-[#176b45]">
           <span className="h-2 w-2 rounded-full bg-[#176b45]" />
           {copy.source}
         </span>
@@ -302,12 +302,12 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => shift(-1)}
               aria-label={copy.previous}
-              className="rounded-lg border border-[#D9E2EC] px-3 py-2 text-sm text-[#12324A] transition hover:border-[#176b45] hover:bg-[#F8FAFC]"
+              className="rounded-full border border-[#dcded5] px-3 py-2 text-sm text-[#124c36] transition hover:border-[#176b45] hover:bg-[#f7f5ef]"
             >
               ← <span className="hidden sm:inline">{copy.previous}</span>
             </button>
             <div className="text-center">
-              <h2 className="font-heading text-xl text-[#12324A] sm:text-2xl">
+              <h2 className="font-heading text-xl text-[#124c36] sm:text-2xl">
                 {(bn ? months.bn : months.en)[view.month]} {view.year}
               </h2>
               <button
@@ -326,16 +326,16 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
               type="button"
               onClick={() => shift(1)}
               aria-label={copy.next}
-              className="rounded-lg border border-[#D9E2EC] px-3 py-2 text-sm text-[#12324A] transition hover:border-[#176b45] hover:bg-[#F8FAFC]"
+              className="rounded-full border border-[#dcded5] px-3 py-2 text-sm text-[#124c36] transition hover:border-[#176b45] hover:bg-[#f7f5ef]"
             >
               <span className="hidden sm:inline">{copy.next}</span> →
             </button>
           </div>
-          <div className="grid grid-cols-7 border-b border-[#D9E2EC] pb-2">
+          <div className="grid grid-cols-7 border-b border-[#dcded5] pb-2">
             {(bn ? weekdays.bn : weekdays.en).map((day) => (
               <div
                 key={day}
-                className="py-2 text-center text-xs font-semibold text-[#64748B]"
+                className="py-2 text-center text-xs font-semibold text-[#626c65]"
               >
                 {day}
               </div>
@@ -347,7 +347,7 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
                 <div
                   key={`blank-${index}`}
                   aria-hidden="true"
-                  className="min-h-[66px] border-b border-r border-[#EDF1F5] sm:min-h-[88px]"
+                  className="min-h-[66px] border-b border-r border-[#ecebe3] sm:min-h-[88px]"
                 />
               ) : (
                 <button
@@ -356,10 +356,10 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
                   onClick={() => setSelected(dayKey(day))}
                   aria-pressed={selected === dayKey(day)}
                   aria-label={`${dayKey(day)}${(byDate[dayKey(day)]?.length ?? 0) > 0 ? `, ${byDate[dayKey(day)]?.length ?? 0} events` : ""}`}
-                  className={`min-h-[66px] border-b border-r border-[#EDF1F5] p-1 text-left transition sm:min-h-[88px] sm:p-2 ${selected === dayKey(day) ? "bg-[#EAF4EE] ring-2 ring-inset ring-[#176b45]" : "hover:bg-[#F8FAFC]"} ${dayKey(day) === today ? "font-semibold" : ""}`}
+                  className={`min-h-[66px] border-b border-r border-[#ecebe3] p-1 text-left transition sm:min-h-[88px] sm:p-2 ${selected === dayKey(day) ? "bg-[#e3f2e9] ring-2 ring-inset ring-[#176b45]" : "hover:bg-[#f7f5ef]"} ${dayKey(day) === today ? "font-semibold" : ""}`}
                 >
                   <span
-                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm ${selected === dayKey(day) ? "bg-[#176b45] font-semibold text-white" : dayKey(day) === today ? "border border-[#176b45] text-[#176b45]" : "text-[#12324A]"}`}
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-full text-sm ${selected === dayKey(day) ? "bg-[#176b45] font-semibold text-white" : dayKey(day) === today ? "border border-[#176b45] text-[#176b45]" : "text-[#124c36]"}`}
                   >
                     {day}
                   </span>
@@ -385,7 +385,7 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
             {(Object.keys(categories.en) as Category[]).map((category) => (
               <span
                 key={category}
-                className="inline-flex items-center gap-2 text-xs text-[#64748B]"
+                className="inline-flex items-center gap-2 text-xs text-[#626c65]"
               >
                 <span className={`h-2 w-2 rounded-full ${dots[category]}`} />
                 {(bn ? categories.bn : categories.en)[category]}
@@ -393,18 +393,18 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
             ))}
           </div>
           {loading && (
-            <p role="status" className="mt-4 text-sm text-[#64748B]">
+            <p role="status" className="mt-4 text-sm text-[#626c65]">
               {copy.loading}
             </p>
           )}
         </div>
-        <aside className="border-t border-[#D9E2EC] bg-[#F8FAFC] p-5 sm:p-7 lg:border-l lg:border-t-0">
-          <p className="kc-classic-kicker">{copy.selected}</p>
-          <h3 className="mt-2 font-heading text-xl text-[#12324A]">
+        <aside className="border-t border-[#dcded5] bg-[#f7f5ef] p-5 sm:p-7 lg:border-l lg:border-t-0">
+          <p className="h2-kicker">{copy.selected}</p>
+          <h3 className="mt-2 font-heading text-xl text-[#124c36]">
             {formatDate(selected, locale)}
           </h3>
           {loading && !events.length ? (
-            <p className="mt-4 rounded-xl border border-[#D9E2EC] bg-white p-4 text-sm text-[#64748B]">
+            <p className="mt-4 rounded-xl border border-[#dcded5] bg-white p-4 text-sm text-[#626c65]">
               {copy.loading}
             </p>
           ) : selectedEvents.length ? (
@@ -412,23 +412,23 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
               {selectedEvents.map((event) => (
                 <li
                   key={event.id}
-                  className="rounded-xl border border-[#D9E2EC] bg-white p-4"
+                  className="rounded-xl border border-[#dcded5] bg-white p-4"
                 >
                   <span className="text-xs font-semibold text-[#176b45]">
                     {(bn ? categories.bn : categories.en)[event.category]}
                   </span>
-                  <p className="mt-1 text-sm font-semibold text-[#12324A]">
+                  <p className="mt-1 text-sm font-semibold text-[#124c36]">
                     {event.title}
                   </p>
-                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-[#64748B]">
+                  <p className="mt-2 whitespace-pre-line text-sm leading-6 text-[#626c65]">
                     {event.description || copy.noDescription}
                   </p>
                   {event.location && (
-                    <p className="mt-2 text-xs text-[#64748B]">
+                    <p className="mt-2 text-xs text-[#626c65]">
                       ⌖ {event.location}
                     </p>
                   )}
-                  <p className="mt-2 text-xs text-[#64748B]">
+                  <p className="mt-2 text-xs text-[#626c65]">
                     {event.allDay
                       ? copy.allDay
                       : [
@@ -452,12 +452,12 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
               ))}
             </ul>
           ) : (
-            <p className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-white p-4 text-sm leading-6 text-[#64748B]">
+            <p className="mt-4 rounded-xl border border-dashed border-[#cfd3c8] bg-white p-4 text-sm leading-6 text-[#626c65]">
               {copy.empty}
             </p>
           )}
-          <div className="mt-8 border-t border-[#D9E2EC] pt-6">
-            <h4 className="font-heading text-lg text-[#12324A]">
+          <div className="mt-8 border-t border-[#dcded5] pt-6">
+            <h4 className="font-heading text-lg text-[#124c36]">
               {copy.upcoming}
             </h4>
             {upcoming.length ? (
@@ -488,10 +488,10 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
                       }}
                       className="text-left"
                     >
-                      <strong className="font-medium text-[#12324A] hover:text-[#176b45]">
+                      <strong className="font-medium text-[#124c36] hover:text-[#176b45]">
                         {event.title}
                       </strong>
-                      <span className="block text-xs text-[#64748B]">
+                      <span className="block text-xs text-[#626c65]">
                         {formatDate(event.date, locale)}
                         {!event.allDay && event.startAt
                           ? ` · ${formatTime(event.startAt, locale)}`
@@ -502,7 +502,7 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
                 ))}
               </ul>
             ) : (
-              <p className="mt-3 text-sm leading-6 text-[#64748B]">
+              <p className="mt-3 text-sm leading-6 text-[#626c65]">
                 {loading ? copy.loading : copy.noUpcoming}
               </p>
             )}
@@ -511,7 +511,7 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
             href={GOOGLE_CALENDAR_URL}
             target="_blank"
             rel="noreferrer"
-            className="mt-6 inline-flex text-xs font-semibold uppercase tracking-[.08em] text-[#176b45] hover:text-[#12324A]"
+            className="mt-6 inline-flex text-xs font-semibold uppercase tracking-[.08em] text-[#176b45] hover:text-[#124c36]"
           >
             {copy.viewGoogle} ↗
           </a>

@@ -17,7 +17,6 @@ const publicRoutes = [
   "blog/apply",
   "calendar",
   "careers",
-  "class-routine",
   "clubs",
   "complaints",
   "contact",

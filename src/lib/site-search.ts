@@ -57,15 +57,6 @@ const staticPages: StaticPage[] = [
     href: "/calendar",
   },
   {
-    title: { en: "Class routine", bn: "ক্লাস রুটিন" },
-    description: {
-      en: "Class schedules and daily routines.",
-      bn: "ক্লাসের সময়সূচি ও দৈনিক রুটিন।",
-    },
-    keywords: "class routine timetable schedule ক্লাস রুটিন সময়সূচি",
-    href: "/class-routine",
-  },
-  {
     title: { en: "Student life", bn: "শিক্ষাজীবন" },
     description: {
       en: "Student activities, clubs, campus life and celebrations.",

@@ -37,7 +37,6 @@ export function Footer({ locale }: { locale: Locale }) {
         [isBangla ? "একাডেমিক" : "Academics", "academics"],
         [isBangla ? "ভর্তি" : "Admissions", "admissions"],
         [isBangla ? "পোশাকবিধি" : "Uniform", "admissions/uniform"],
-        [isBangla ? "ক্লাস রুটিন" : "Class routine", "class-routine"],
         [isBangla ? "বৃত্তি" : "Scholarships", "scholarships"],
         [isBangla ? "ডাউনলোড" : "Downloads", "downloads"],
       ] as const,
