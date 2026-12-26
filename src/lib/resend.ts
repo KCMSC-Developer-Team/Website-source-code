@@ -171,7 +171,7 @@ function getPublicAppUrl() {
 
 function getNoticeLink(noticeId: string) {
   return new URL(
-    `/en/notices/${encodeURIComponent(noticeId)}`,
+    `/bn/notices/${encodeURIComponent(noticeId)}`,
     getPublicAppUrl(),
   ).toString();
 }
@@ -181,6 +181,7 @@ function renderSchoolEmail(options: {
   label: string;
   content: string;
   footer: string;
+  lang?: "en" | "bn";
 }) {
   const appUrl = getPublicAppUrl();
   return renderEmail({
@@ -222,35 +223,31 @@ export function buildNoticeEmail(notice: NoticeEmail) {
       if (imageUrl.protocol !== "https:") {
         throw new Error("Notice email images must be publicly available over HTTPS.");
       }
-      return `<a href="${escapeHtml(url)}"><img src="${escapeHtml(imageUrl.toString())}" alt="${escapeHtml(notice.titleEn)}" width="540" style="display:block;width:100%;height:auto;margin:24px 0 0;border:1px solid #e4e1d5;border-radius:12px"></a>`;
+      return `<a href="${escapeHtml(url)}"><img src="${escapeHtml(imageUrl.toString())}" alt="${escapeHtml(notice.titleBn)}" width="540" style="display:block;width:100%;height:auto;margin:24px 0 0;border:1px solid #e4e1d5;border-radius:12px"></a>`;
     })
     .join("");
   const date = notice.noticeAt
-    ? notice.noticeAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" })
+    ? notice.noticeAt.toLocaleDateString("bn-BD", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" })
     : null;
 
   const html = renderSchoolEmail({
-    preheader: notice.bodyEn.replace(/\s+/g, " ").slice(0, 120),
-    label: "Official notice · অফিসিয়াল নোটিশ",
+    lang: "bn",
+    preheader: notice.bodyBn.replace(/\s+/g, " ").slice(0, 120),
+    label: "অফিসিয়াল নোটিশ",
     content: [
       date ? emailKicker(date) : "",
-      emailHeading(notice.titleEn),
-      emailText(escapeEmailBody(notice.bodyEn)),
-      emailDivider(),
-      emailHeading(notice.titleBn, 24),
+      emailHeading(notice.titleBn),
       emailText(escapeEmailBody(notice.bodyBn)),
       images,
-      emailButton(url, "View full notice / সম্পূর্ণ নোটিশ দেখুন"),
+      emailButton(url, "সম্পূর্ণ নোটিশ দেখুন"),
     ].join(""),
-    footer: `<p style="margin:0">You are receiving this email because you subscribed to school notices.<br><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#d9c58a">Unsubscribe from notices</a></p>`,
+    footer: `<p style="margin:0">আপনি প্রতিষ্ঠানের নোটিশ পেতে সাবস্ক্রাইব করেছেন বলে এই ইমেইল পাচ্ছেন।<br><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#d9c58a">নোটিশ আনসাবস্ক্রাইব করুন</a></p>`,
   });
   const text = [
-    notice.titleEn,
-    notice.bodyEn,
     notice.titleBn,
     notice.bodyBn,
-    `Read the full notice: ${url}`,
-    "Unsubscribe: {{{RESEND_UNSUBSCRIBE_URL}}}",
+    `সম্পূর্ণ নোটিশ পড়ুন: ${url}`,
+    "আনসাবস্ক্রাইব: {{{RESEND_UNSUBSCRIBE_URL}}}",
   ].join("\n\n");
 
   return { html, text, url };
@@ -259,24 +256,20 @@ export function buildNoticeEmail(notice: NoticeEmail) {
 export function buildSubscriptionConfirmation(email: string) {
   const unsubscribeUrl = getUnsubscribeUrl(email);
   const html = renderSchoolEmail({
-    preheader: "You will now receive official school notices by email.",
-    label: "Email updates · ইমেইল আপডেট",
+    lang: "bn",
+    preheader: "এখন থেকে প্রতিষ্ঠানের অফিসিয়াল নোটিশ ইমেইলে পাবেন।",
+    label: "ইমেইল আপডেট",
     content: [
-      emailKicker("Subscription confirmed"),
-      emailHeading("You're on the list"),
-      emailText("Thank you for subscribing to official school notices. You will receive an email when a new notice is published."),
-      emailDivider(),
-      emailHeading("সাবস্ক্রিপশন নিশ্চিত হয়েছে", 24),
+      emailHeading("সাবস্ক্রিপশন নিশ্চিত হয়েছে"),
       emailText("প্রতিষ্ঠানের নোটিশ পেতে সাবস্ক্রাইব করার জন্য ধন্যবাদ। নতুন নোটিশ প্রকাশিত হলে আপনি ইমেইল পাবেন।"),
-      emailButton(new URL("/en/notices", getPublicAppUrl()).toString(), "See latest notices"),
+      emailButton(new URL("/bn/notices", getPublicAppUrl()).toString(), "সর্বশেষ নোটিশ দেখুন"),
     ].join(""),
-    footer: `<p style="margin:0">You can unsubscribe from future notices at any time.<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:#d9c58a">Unsubscribe / আনসাবস্ক্রাইব</a></p>`,
+    footer: `<p style="margin:0">আপনি যেকোনো সময় নোটিশ আনসাবস্ক্রাইব করতে পারেন।<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:#d9c58a">আনসাবস্ক্রাইব</a></p>`,
   });
   const text = [
-    "Subscription confirmed / সাবস্ক্রিপশন নিশ্চিত হয়েছে",
-    "Thank you for subscribing to official school notices. You will receive an email when a new notice is published.",
+    "সাবস্ক্রিপশন নিশ্চিত হয়েছে",
     "প্রতিষ্ঠানের নোটিশ পেতে সাবস্ক্রাইব করার জন্য ধন্যবাদ। নতুন নোটিশ প্রকাশিত হলে আপনি ইমেইল পাবেন।",
-    `Unsubscribe from notices: ${unsubscribeUrl}`,
+    `আনসাবস্ক্রাইব: ${unsubscribeUrl}`,
   ].join("\n\n");
 
   return { html, text, unsubscribeUrl };
@@ -347,7 +340,7 @@ export async function sendSubscriptionConfirmation(email: string) {
     body: {
       from,
       to: [email],
-      subject: "Subscription confirmed | K C Model School & College",
+      subject: "সাবস্ক্রিপশন নিশ্চিত হয়েছে | কে সি মডেল স্কুল অ্যান্ড কলেজ",
       html,
       text,
       headers: {
@@ -413,7 +406,7 @@ export async function sendNoticeBroadcast(notice: NoticeEmail) {
   }
 
   const { html, text } = buildNoticeEmail(notice);
-  const subject = notice.titleEn.replace(/[\r\n]+/g, " ").slice(0, 200);
+  const subject = notice.titleBn.replace(/[\r\n]+/g, " ").slice(0, 200);
   await resendRequest("/broadcasts", {
     method: "POST",
     body: {
