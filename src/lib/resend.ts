@@ -1,4 +1,13 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import {
+  emailButton,
+  emailDivider,
+  emailHeading,
+  emailKicker,
+  emailText,
+  escapeHtml,
+  renderEmail,
+} from "@/lib/email-layout";
 import { getPublicUploadUrl } from "@/lib/notice-image-url";
 
 const RESEND_API_URL = "https://api.resend.com";
@@ -28,6 +37,7 @@ type NoticeEmail = {
   bodyEn: string;
   bodyBn: string;
   imageUrls: string[];
+  noticeAt?: Date | null;
 };
 
 export class ResendApiError extends Error {
@@ -145,15 +155,6 @@ export async function subscribeToNoticeSegment(email: string) {
   return "subscribed" as const;
 }
 
-function escapeHtml(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
-
 function escapeEmailBody(value: string) {
   return escapeHtml(value).replace(/\r?\n/g, "<br>");
 }
@@ -175,25 +176,18 @@ function getNoticeLink(noticeId: string) {
   ).toString();
 }
 
-function getKcmscLogoUrl() {
-  return new URL("/kcmsc/kcmsc-logo.webp", getPublicAppUrl()).toString();
-}
-
-function buildEmailHeader(subtitle: string) {
-  const logoUrl = getKcmscLogoUrl();
-  return `<div style="background:#0b5a40;padding:18px 26px;color:#fff">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-      <tr>
-        <td width="74" valign="middle" style="padding-right:14px">
-          <img src="${escapeHtml(logoUrl)}" alt="K C Model School &amp; College logo" width="60" height="60" style="display:block;width:60px;height:60px;object-fit:contain;border:0;border-radius:6px;background:#fff;padding:3px" />
-        </td>
-        <td valign="middle">
-          <p style="margin:0;color:#fff;font-size:15px;font-weight:bold;line-height:1.5">K C Model School &amp; College</p>
-          <p style="margin:4px 0 0;color:#d9e8dc;font-size:12px;line-height:1.6">${escapeHtml(subtitle)}</p>
-        </td>
-      </tr>
-    </table>
-  </div>`;
+function renderSchoolEmail(options: {
+  preheader: string;
+  label: string;
+  content: string;
+  footer: string;
+}) {
+  const appUrl = getPublicAppUrl();
+  return renderEmail({
+    ...options,
+    logoUrl: new URL("/kcmsc/email-logo.png", appUrl).toString(),
+    siteUrl: appUrl.toString(),
+  });
 }
 
 function getUnsubscribeToken(email: string) {
@@ -220,7 +214,7 @@ function getUnsubscribeUrl(email: string) {
   return url.toString();
 }
 
-function buildNoticeEmail(notice: NoticeEmail) {
+export function buildNoticeEmail(notice: NoticeEmail) {
   const url = getNoticeLink(notice.id);
   const images = notice.imageUrls
     .map((image) => {
@@ -228,31 +222,28 @@ function buildNoticeEmail(notice: NoticeEmail) {
       if (imageUrl.protocol !== "https:") {
         throw new Error("Notice email images must be publicly available over HTTPS.");
       }
-      return `<img src="${escapeHtml(imageUrl.toString())}" alt="${escapeHtml(notice.titleEn)}" width="600" style="display:block;width:100%;height:auto;margin:0 0 16px;border:0;border-radius:6px" />`;
+      return `<a href="${escapeHtml(url)}"><img src="${escapeHtml(imageUrl.toString())}" alt="${escapeHtml(notice.titleEn)}" width="540" style="display:block;width:100%;height:auto;margin:24px 0 0;border:1px solid #e4e1d5;border-radius:12px"></a>`;
     })
     .join("");
+  const date = notice.noticeAt
+    ? notice.noticeAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dhaka" })
+    : null;
 
-  const html = `
-    <div style="margin:0;background:#f1f4f1;padding:24px 12px;font-family:Arial,'Noto Sans Bengali',sans-serif;color:#24352c">
-      <div style="max-width:640px;margin:0 auto;border:1px solid #dce5dc;border-radius:10px;background:#fff;overflow:hidden">
-        ${buildEmailHeader("Official notice / অফিসিয়াল নোটিশ")}
-        <div style="padding:26px">
-          <h1 style="margin:0 0 12px;color:#173c2e;font-size:24px;line-height:1.35">${escapeHtml(notice.titleEn)}</h1>
-          <p style="margin:0;color:#53645a;font-size:15px;line-height:1.8">${escapeEmailBody(notice.bodyEn)}</p>
-          <hr style="height:1px;margin:24px 0;border:0;background:#e2e8e2" />
-          <h2 style="margin:0 0 12px;color:#173c2e;font-size:21px;line-height:1.5">${escapeHtml(notice.titleBn)}</h2>
-          <p style="margin:0;color:#53645a;font-size:15px;line-height:1.9">${escapeEmailBody(notice.bodyBn)}</p>
-          ${images}
-          <p style="margin:22px 0 0">
-            <a href="${escapeHtml(url)}" style="display:inline-block;border-radius:5px;background:#176b45;padding:12px 18px;color:#fff;font-size:14px;font-weight:bold;text-decoration:none">View full notice / সম্পূর্ণ নোটিশ দেখুন</a>
-          </p>
-        </div>
-        <div style="border-top:1px solid #e2e8e2;padding:18px 26px;color:#718078;font-size:12px;line-height:1.7">
-          <p style="margin:0 0 8px">You are receiving this email because you subscribed to school notices.</p>
-          <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#176b45">Unsubscribe from notices</a>
-        </div>
-      </div>
-    </div>`;
+  const html = renderSchoolEmail({
+    preheader: notice.bodyEn.replace(/\s+/g, " ").slice(0, 120),
+    label: "Official notice · অফিসিয়াল নোটিশ",
+    content: [
+      date ? emailKicker(date) : "",
+      emailHeading(notice.titleEn),
+      emailText(escapeEmailBody(notice.bodyEn)),
+      emailDivider(),
+      emailHeading(notice.titleBn, 24),
+      emailText(escapeEmailBody(notice.bodyBn)),
+      images,
+      emailButton(url, "View full notice / সম্পূর্ণ নোটিশ দেখুন"),
+    ].join(""),
+    footer: `<p style="margin:0">You are receiving this email because you subscribed to school notices.<br><a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color:#d9c58a">Unsubscribe from notices</a></p>`,
+  });
   const text = [
     notice.titleEn,
     notice.bodyEn,
@@ -265,23 +256,22 @@ function buildNoticeEmail(notice: NoticeEmail) {
   return { html, text, url };
 }
 
-function buildSubscriptionConfirmation(email: string) {
+export function buildSubscriptionConfirmation(email: string) {
   const unsubscribeUrl = getUnsubscribeUrl(email);
-  const html = `
-    <div style="margin:0;background:#f1f4f1;padding:24px 12px;font-family:Arial,'Noto Sans Bengali',sans-serif;color:#24352c">
-      <div style="max-width:600px;margin:0 auto;border:1px solid #dce5dc;border-radius:10px;background:#fff;overflow:hidden">
-        ${buildEmailHeader("Email updates / ইমেইল আপডেট")}
-        <div style="padding:26px">
-          <h1 style="margin:0 0 12px;color:#173c2e;font-size:24px;line-height:1.35">Subscription confirmed / সাবস্ক্রিপশন নিশ্চিত হয়েছে</h1>
-          <p style="margin:0;color:#35473c;font-size:15px;line-height:1.8">Thank you for subscribing to official school notices. You will receive an email when a new notice is published.</p>
-          <p style="margin:14px 0 0;color:#35473c;font-size:15px;line-height:1.9">প্রতিষ্ঠানের নোটিশ পেতে সাবস্ক্রাইব করার জন্য ধন্যবাদ। নতুন নোটিশ প্রকাশিত হলে আপনি ইমেইল পাবেন।</p>
-        </div>
-        <div style="border-top:1px solid #e2e8e2;padding:18px 26px;color:#718078;font-size:12px;line-height:1.7">
-          <p style="margin:0 0 12px">You can unsubscribe from future notices at any time.</p>
-          <a href="${escapeHtml(unsubscribeUrl)}" style="display:inline-block;border-radius:5px;background:#176b45;padding:10px 16px;color:#fff;font-size:13px;font-weight:bold;text-decoration:none">Unsubscribe / আনসাবস্ক্রাইব</a>
-        </div>
-      </div>
-    </div>`;
+  const html = renderSchoolEmail({
+    preheader: "You will now receive official school notices by email.",
+    label: "Email updates · ইমেইল আপডেট",
+    content: [
+      emailKicker("Subscription confirmed"),
+      emailHeading("You're on the list"),
+      emailText("Thank you for subscribing to official school notices. You will receive an email when a new notice is published."),
+      emailDivider(),
+      emailHeading("সাবস্ক্রিপশন নিশ্চিত হয়েছে", 24),
+      emailText("প্রতিষ্ঠানের নোটিশ পেতে সাবস্ক্রাইব করার জন্য ধন্যবাদ। নতুন নোটিশ প্রকাশিত হলে আপনি ইমেইল পাবেন।"),
+      emailButton(new URL("/en/notices", getPublicAppUrl()).toString(), "See latest notices"),
+    ].join(""),
+    footer: `<p style="margin:0">You can unsubscribe from future notices at any time.<br><a href="${escapeHtml(unsubscribeUrl)}" style="color:#d9c58a">Unsubscribe / আনসাবস্ক্রাইব</a></p>`,
+  });
   const text = [
     "Subscription confirmed / সাবস্ক্রিপশন নিশ্চিত হয়েছে",
     "Thank you for subscribing to official school notices. You will receive an email when a new notice is published.",
@@ -307,29 +297,25 @@ export async function sendAdminInvitationEmail(
   }
 
   const safeEmail = escapeHtml(email);
-  const safeUrl = escapeHtml(inviteUrl.toString());
   const expiry = expiresAt.toLocaleString("en", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Asia/Dhaka",
   });
-  const html = `
-    <div style="margin:0;background:#f1f4f1;padding:24px 12px;font-family:Arial,sans-serif;color:#24352c">
-      <div style="max-width:600px;margin:0 auto;border:1px solid #dce5dc;border-radius:10px;background:#fff;overflow:hidden">
-        ${buildEmailHeader("Administrator account invitation")}
-        <div style="padding:28px">
-          <p style="margin:0 0 10px;color:#176b45;font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase">Account invitation</p>
-          <h1 style="margin:0 0 14px;color:#173c2e;font-size:25px;line-height:1.35">You’re invited to KCMSC Administration</h1>
-          <p style="margin:0;color:#53645a;font-size:15px;line-height:1.8">An existing administrator has invited <strong>${safeEmail}</strong> to join the K C Model School &amp; College administration team.</p>
-          <p style="margin:14px 0 0;color:#53645a;font-size:15px;line-height:1.8">Use the secure link below to choose your name and set a password. This link can only be used once.</p>
-          <p style="margin:24px 0">
-            <a href="${safeUrl}" style="display:inline-block;border-radius:6px;background:#176b45;padding:13px 20px;color:#fff;font-size:14px;font-weight:bold;text-decoration:none">Accept invitation</a>
-          </p>
-          <p style="margin:0;color:#718078;font-size:12px;line-height:1.7">This invitation expires on ${escapeHtml(expiry)} (Bangladesh time). If you were not expecting this email, you can ignore it.</p>
-        </div>
-        <div style="border-top:1px solid #e2e8e2;padding:16px 28px;color:#718078;font-size:12px">K C Model School &amp; College · Administration</div>
-      </div>
-    </div>`;
+  const html = renderSchoolEmail({
+    preheader: "Set your password to join the KCMSC administration team.",
+    label: "Administration",
+    content: [
+      emailKicker("Account invitation"),
+      emailHeading("You’re invited to KCMSC Administration"),
+      emailText(`An existing administrator has invited <strong>${safeEmail}</strong> to join the K C Model School &amp; College administration team.`),
+      emailText("Use the secure link below to choose your name and set a password. This link can only be used once."),
+      emailButton(inviteUrl.toString(), "Accept invitation"),
+      emailDivider(),
+      emailText(`This invitation expires on ${escapeHtml(expiry)} (Bangladesh time). If you were not expecting this email, you can ignore it.`),
+    ].join(""),
+    footer: "",
+  });
   const text = [
     "You’re invited to KCMSC Administration",
     `An administrator invited ${email} to join the K C Model School & College administration team.`,
