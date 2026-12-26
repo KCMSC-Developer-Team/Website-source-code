@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
 import AlumniExperienceDialog from "./AlumniExperienceDialog";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
@@ -50,38 +52,29 @@ export default async function AlumniPage({
       };
 
   return (
-    <main className="bg-[#f7f5ef] text-[#242824]">
-      <section className="kc-feature-hero relative isolate flex min-h-[390px] items-center overflow-hidden border-b border-[#d9d8cf] bg-[#124c36] sm:min-h-[430px] lg:min-h-[490px]">
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-20 bg-cover bg-center"
-          style={{ backgroundImage: "url('/kcmsc/media/farewell.jpeg')" }}
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-r from-[#092c21]/85 via-[#0b3326]/65 to-[#102b23]/35"
-        />
-        <div className="mx-auto w-full max-w-[1180px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-          <span className="kc-classic-kicker !text-[#e1c777]">
-            {copy.kicker}
-          </span>
-          <h1 className="mt-5 max-w-4xl font-heading text-[clamp(2.8rem,6vw,6rem)] leading-[.9] tracking-[-.05em] text-white">
-            {copy.title}
-          </h1>
-          <p className="mt-8 max-w-2xl text-[16px] leading-7 text-white/90 sm:text-base">
-            {copy.intro}
-          </p>
-        </div>
-      </section>
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/student-life/vibrant_student_life.jpg"
+        imageAlt={bn ? "শ্রেণিকক্ষে উৎসবে একসঙ্গে শিক্ষার্থীরা" : "Students together at a classroom celebration"}
+        position="50% 88%"
+        kicker={copy.kicker}
+        title={copy.title}
+        body={copy.intro}
+      />
 
-      <section className="kc-classic-section bg-[#f7f5ef]">
-        <div className="mx-auto max-w-[1180px] px-5 sm:px-8 lg:px-10">
-          {messages.length === 0 ? (
-            <div className="border-y border-[#d9d8cf] py-20 text-center text-sm text-[#69716b]">
-              {copy.empty}
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <div className="h2-head">
+            <div>
+              <p className="h2-kicker">01 / {bn ? "প্রাক্তনদের কণ্ঠে" : "Alumni voices"}</p>
+              <h2 className="h2-title">{bn ? "স্মৃতি ও অভিজ্ঞতা" : "Memories and experiences"}</h2>
             </div>
+          </div>
+
+          {messages.length === 0 ? (
+            <p className="h2-empty">{copy.empty}</p>
           ) : (
-            <div className="divide-y divide-[#d9d8cf] border-y border-[#d9d8cf]">
+            <div className="h2-voices">
               {messages.map((message) => {
                 const name = bn ? message.nameBn : message.nameEn;
                 const text = bn
@@ -100,46 +93,24 @@ export default async function AlumniPage({
                   .join(" · ");
 
                 return (
-                  <article
-                    key={message.id}
-                    className="grid gap-8 py-10 lg:grid-cols-[260px_1fr] lg:gap-12 lg:py-14"
-                  >
-                    <div className="flex items-start gap-4 lg:block">
-                      <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[#176b45] font-heading text-xl text-white">
+                  <article key={message.id} className="h2-voice">
+                    <div className="h2-voice-person">
+                      <div className="h2-voice-photo">
                         {message.photoUrl ? (
-                          <img
-                            src={message.photoUrl}
-                            alt={name}
-                            className="h-full w-full object-cover"
-                          />
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={message.photoUrl} alt={name} loading="lazy" decoding="async" />
                         ) : (
                           name.trim().charAt(0)
                         )}
                       </div>
-                      <div className="lg:mt-5">
-                        <p className="font-heading text-xl text-[#124c36]">
-                          {name}
-                        </p>
-                        {batches ? (
-                          <p className="mt-2 text-[12px] uppercase tracking-[.16em] text-[#b59a4a]">
-                            {batches}
-                          </p>
-                        ) : null}
-                        {position ? (
-                          <p className="mt-2 text-xs leading-5 text-[#69716b]">
-                            {position}
-                          </p>
-                        ) : null}
+                      <div>
+                        <h3>{name}</h3>
+                        {batches ? <p className="h2-voice-batch">{batches}</p> : null}
+                        {position ? <p className="h2-voice-role">{position}</p> : null}
                       </div>
                     </div>
-
-                    <div>
-                      <span className="font-heading text-5xl leading-none text-[#b59a4a]">
-                        “
-                      </span>
-                      <p className="-mt-2 max-w-3xl whitespace-pre-line font-heading text-[clamp(1.7rem,3vw,2.65rem)] leading-[1.16] tracking-[-.025em] text-[#124c36]">
-                        {text}
-                      </p>
+                    <div className="h2-voice-words">
+                      <blockquote>{text}</blockquote>
                       <AlumniExperienceDialog
                         name={name}
                         message={fullText}
@@ -153,14 +124,11 @@ export default async function AlumniPage({
             </div>
           )}
 
-          <div className="mt-8">
-            <Link href={`/${locale}`} className="kc-classic-link">
-              {copy.back}
-              <span>↗</span>
-            </Link>
-          </div>
+          <Link href={`/${locale}`} className="h2-link h2-voice-back">
+            ← {copy.back}
+          </Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
