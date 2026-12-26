@@ -347,7 +347,7 @@ export default async function AcademicsPage({
       <SubHero
         image="/kcmsc/media/team3.jpg"
         imageAlt="KCMSC students working together in the school courtyard"
-        position="50% 34%"
+        position="50% 53%"
         kicker={t.kicker}
         title={t.heroTitle}
         body={t.heroBody}
