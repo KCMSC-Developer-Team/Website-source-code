@@ -108,6 +108,8 @@ function NewsCard({
           src={getPublicUploadUrl(image)}
           alt={title}
           fill
+          // Uploads are served at runtime from another origin, which the image optimizer rejects.
+          unoptimized
           sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
           className="object-cover transition duration-500 group-hover:scale-[1.035]"
         />
