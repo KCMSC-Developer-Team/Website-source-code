@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { FiFile } from "react-icons/fi";
-import { ConfirmDeleteForm } from "@/components/admin/ConfirmDeleteForm";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/admin/ui";
 import { listMedia, MEDIA_FOLDERS, mediaPreviewUrl, type MediaItem } from "@/lib/media";
 import { adminPageMetadata } from "@/lib/seo";
 import { deleteMediaAction } from "./actions";
+import { DeleteMediaButton } from "./DeleteMediaButton";
 
 export const metadata = adminPageMetadata("Media gallery | KCMSC Admin", "See and remove uploaded media.");
 export const dynamic = "force-dynamic";
@@ -20,11 +20,11 @@ function formatSize(bytes: number) {
 const formatDate = (date: Date) =>
   date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Dhaka" });
 
-function confirmMessage(item: MediaItem) {
-  if (!item.uses.length) return `Delete "${item.name}" permanently?`;
-  const note = item.folder === "downloads" ? "The download entry will be deleted too." : "It will be removed from these places.";
+function deleteNote(item: MediaItem) {
+  if (!item.uses.length) return "It is not used anywhere.";
+  if (item.folder === "downloads") return "The download entry will be deleted too.";
   const emails = item.folder === "notifications" ? " Emails already sent with it will show a missing image." : "";
-  return `This file is in use:\n\n${item.uses.map((use) => `• ${use.label}`).join("\n")}\n\n${note}${emails} Delete permanently?`;
+  return `It will be removed from these places.${emails}`;
 }
 
 export default async function MediaPage({ searchParams }: { searchParams: { show?: string; page?: string } }) {
@@ -48,7 +48,7 @@ export default async function MediaPage({ searchParams }: { searchParams: { show
     <div className="ad-page">
       <PageHeader
         title="Media gallery"
-        description={`Everything uploaded to the website: ${all.length} files, ${formatSize(all.reduce((sum, item) => sum + item.sizeBytes, 0)) || "0 KB"}. Deleting is permanent.`}
+        description={`Everything uploaded to the website: ${all.length} ${all.length === 1 ? "file" : "files"}, ${formatSize(all.reduce((sum, item) => sum + item.sizeBytes, 0)) || "0 KB"}. Deleting is permanent.`}
       />
 
       <nav className="ad-tabs" aria-label="Filter media">
@@ -87,7 +87,7 @@ export default async function MediaPage({ searchParams }: { searchParams: { show
                         </>
                       )}
                     </div>
-                    <ConfirmDeleteForm action={deleteMediaAction} id={item.key} fieldName="key" message={confirmMessage(item)} />
+                    <DeleteMediaButton action={deleteMediaAction} mediaKey={item.key} name={item.name} uses={item.uses.map((use) => use.label)} note={deleteNote(item)} />
                   </div>
                 </li>
               );
