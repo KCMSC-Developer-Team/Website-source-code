@@ -118,6 +118,7 @@ export async function middleware(request: NextRequest) {
       "/admin/teachers",
       "/admin/events",
       "/admin/galleries",
+      "/admin/media",
       "/admin/site-popup",
       "/admin/complaints",
       "/admin/downloads",
