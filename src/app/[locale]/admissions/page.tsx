@@ -2,7 +2,8 @@ import { publicPageMetadata } from "@/lib/seo";
 import { getDictionary, isLocale, type Locale } from "@/i18n/config";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale: rawLocale } = await params;
@@ -21,76 +22,63 @@ export default async function AdmissionsPage({
   const dict = getDictionary(locale);
   const page = dict.admissionsPage;
 
+  const bn = locale === "bn";
+
   return (
-    <>
-      <PageHeader heading={page.heading} intro={page.intro} />
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/media/kcmsc1.jpg"
+        imageAlt={bn ? "কে সি মডেল স্কুল অ্যান্ড কলেজ ভবন" : "K C Model School & College building"}
+        position="50% 60%"
+        kicker={bn ? "ভর্তি তথ্য" : "Admission information"}
+        title={page.heading}
+        body={page.intro}
+        actions={
+          <>
+            <a href={`mailto:${dict.footer.email}`} className="h2-pill is-light">{page.contactCta}</a>
+            <Link href={`/${locale}/admissions/uniform`} className="h2-pill is-outline">{bn ? "স্কুল ড্রেস" : "School uniform"}</Link>
+          </>
+        }
+      />
 
-      <section className="kc-page-shell border-b border-[var(--kc-line)]">
-        <div className="mx-auto max-w-[1180px] px-5 py-12 sm:px-8 sm:py-16 lg:px-10">
-          <div className="kc-card p-6 sm:p-8">
-            <p className="kc-section-label">{page.processHeading}</p>
-            <h2 className="mt-3 font-heading text-2xl font-normal text-[var(--kc-green-dark)]">
-              {page.processHeading}
-            </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--kc-muted)]">
-              {page.processBody}
-            </p>
+      <section className="h2-section">
+        <div className="h2-wrap h2-split is-middle">
+          <div>
+            <p className="h2-kicker">{bn ? "যেভাবে ভর্তি" : "How to apply"}</p>
+            <h2 className="h2-title">{page.processHeading}</h2>
+            <p className="h2-muted">{page.processBody}</p>
           </div>
-
-          <div className="mt-6 kc-card p-6 sm:p-8">
-            <p className="kc-section-label">
-              {locale === "bn" ? "শ্রেণি নির্ধারণ" : "Class Placement"}
-            </p>
-
-            <h2 className="mt-3 font-heading text-2xl font-normal text-[var(--kc-green-dark)]">
-              {locale === "bn" ? "বয়স অনুযায়ী শ্রেণি" : "Age-based class placement"}
-            </h2>
-
-            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--kc-muted)]">
-              {page.ageGroupsNote}
-            </p>
-
-            <Link
-              href={`/${locale}/academics`}
-              className="kc-classic-link mt-4"
-            >
-              {locale === "bn"
-                ? "শিক্ষাব্যবস্থা সম্পর্কে দেখুন"
-                : "See the Academics page"}{" "}
-              <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-
-          <div className="mt-6 kc-card p-6 sm:p-8">
-            <p className="kc-section-label">{locale === "bn" ? "পোশাক" : "Uniform"}</p>
-            <h2 className="mt-3 font-heading text-2xl font-normal text-[var(--kc-green-dark)]">
-              {locale === "bn" ? "স্কুল ড্রেস" : "School uniform"}
-            </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-7 text-[var(--kc-muted)]">
-              {locale === "bn"
-                ? "নতুন শিক্ষাবর্ষের স্কুল ড্রেসের বিবরণ ও অনুমোদিত দর্জির তথ্য।"
-                : "Dress code details for the upcoming academic year, with the approved tailors to order from."}
-            </p>
-            <Link href={`/${locale}/admissions/uniform`} className="kc-classic-link mt-4">
-              {locale === "bn" ? "স্কুল ড্রেসের তথ্য দেখুন" : "View uniform details"}{" "}
-              <span aria-hidden="true">→</span>
-            </Link>
-          </div>
-
-          <div className="mt-6 border-t border-[var(--kc-line)] pt-7">
-            <p className="max-w-2xl text-sm leading-7 text-[var(--kc-muted)]">
-              {page.contactNote}
-            </p>
-
-            <a
-              href={`mailto:${dict.footer.email}`}
-              className="kc-classic-button kc-classic-button-outline mt-5"
-            >
-              {page.contactCta}
-            </a>
+          <div className="h2-card h2-statement">
+            <p className="h2-closing">{page.contactNote}</p>
+            <div className="h2-buttons">
+              <a href={`mailto:${dict.footer.email}`} className="h2-pill">{page.contactCta}</a>
+            </div>
           </div>
         </div>
       </section>
-    </>
+
+      <section className="h2-section is-tint">
+        <div className="h2-wrap">
+          <div className="h2-cards is-flush">
+            <div className="h2-card">
+              <p className="h2-tag">{bn ? "শ্রেণি নির্ধারণ" : "Class placement"}</p>
+              <h3>{bn ? "বয়স অনুযায়ী শ্রেণি" : "Age-based class placement"}</h3>
+              <p>{page.ageGroupsNote}</p>
+              <Link href={`/${locale}/academics#journey`} className="h2-link">{bn ? "শিক্ষাব্যবস্থা সম্পর্কে দেখুন" : "See the Academics page"} ↗</Link>
+            </div>
+            <div className="h2-card">
+              <p className="h2-tag">{bn ? "পোশাক" : "Uniform"}</p>
+              <h3>{bn ? "স্কুল ড্রেস" : "School uniform"}</h3>
+              <p>
+                {bn
+                  ? "নতুন শিক্ষাবর্ষের স্কুল ড্রেসের বিবরণ ও অনুমোদিত দর্জির তথ্য।"
+                  : "Dress code details for the upcoming academic year, with the approved tailors to order from."}
+              </p>
+              <Link href={`/${locale}/admissions/uniform`} className="h2-link">{bn ? "স্কুল ড্রেসের তথ্য দেখুন" : "View uniform details"} ↗</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

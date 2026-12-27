@@ -416,3 +416,18 @@
   .kc-home2 .h2-event.is-text { grid-template-columns: minmax(0, 1fr); }
   .kc-home2 .h2-event-body { padding: 36px; }
 }
+
+/* Admissions, search and teacher profile */
+.kc-home2 .h2-card p.h2-note + p.h2-note { margin-top: 14px; }
+.kc-home2 .h2-split p.h2-closing + p.h2-closing { margin-top: 16px; }
+.kc-home2 .h2-search button.h2-pill { flex: none; padding: 11px 22px; color: #fff; }
+.kc-home2 .h2-notice-body > .h2-tag { align-self: flex-start; }
+.kc-home2 .h2-profile-photo { display: grid; place-items: center; }
+.kc-home2 .h2-profile-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-position: top; }
+.kc-home2 .h2-profile-photo span { color: var(--g); font-size: 3.5rem; font-weight: 600; }
+.kc-home2 .h2-pre { white-space: pre-line; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  /* A profile portrait with its details is too tall to pin. */
+  .kc-home2 .h2-message-portrait:has(.h2-profile-photo) { position: static; }
+  .kc-home2 .h2-profile-photo + .h2-identity { margin-top: 20px; }
+}

@@ -7,6 +7,9 @@ export function ScrollToTop() {
   const pathname = usePathname();
 
   useEffect(() => {
+    // A link to a section (e.g. search results) keeps its own scroll position.
+    if (window.location.hash) return;
+
     const previousScrollRestoration = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
 
