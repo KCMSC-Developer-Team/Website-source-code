@@ -49,7 +49,7 @@ export default async function LoginPortalPage({ params }: { params: Promise<{ lo
       className="kc-login-portal relative isolate min-h-[calc(100vh-140px)] bg-cover bg-center text-[#17382b]"
       style={{
         backgroundImage:
-          "linear-gradient(rgba(10, 45, 31, 0.80), rgba(10, 45, 31, 0.66)), url('/kcmsc/student-life/students_at_bookfair.jpg')",
+          "linear-gradient(rgba(10, 45, 31, 0.80), rgba(10, 45, 31, 0.66)), url('/kcmsc/student-life/vibrant_student_culture.jpg')",
       }}
     >
       <section className="border-b border-white/20 bg-transparent">

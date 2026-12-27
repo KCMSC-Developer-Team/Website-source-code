@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { aboutContent } from "@/content/about";
 import { staffMembers } from "@/content/staff";
 import { syllabusGroups } from "@/content/syllabus";
+import { publicFileExists } from "@/lib/public-file";
 import { uniformContent } from "@/content/uniform";
 
 export type SiteSearchResult = {
@@ -338,7 +339,7 @@ export async function searchPublicContent(
         .filter((item) => {
           const searchable =
             `${group.titleEn} ${group.titleBn} ${item.label} ${item.labelBn} syllabus সিলেবাস class ক্লাস`.toLocaleLowerCase();
-          return terms.every((term) => searchable.includes(term.toLocaleLowerCase()));
+          return publicFileExists(item.href) && terms.every((term) => searchable.includes(term.toLocaleLowerCase()));
         })
         .map((item) =>
           result(

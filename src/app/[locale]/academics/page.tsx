@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { Reveal } from "@/components/home/Reveal";
 import { SubHero } from "@/components/home/SubHero";
 import { syllabusGroups } from "@/content/syllabus";
+import { publicFileExists } from "@/lib/public-file";
 import "@/components/home/home.css";
 
 type Entry = {
@@ -342,6 +343,11 @@ export default async function AcademicsPage({
     </div>
   );
 
+  // Only link to syllabus PDFs that are really on the server.
+  const syllabus = syllabusGroups
+    .map((group) => ({ ...group, items: group.items.filter((item) => publicFileExists(item.href)) }))
+    .filter((group) => group.items.length > 0);
+
   return (
     <div className="kc-homepage kc-home2" data-no-reveal>
       <SubHero
@@ -474,23 +480,27 @@ export default async function AcademicsPage({
             bn ? "একাডেমিক সিলেবাস ২০২৫।" : "Academic syllabus 2025.",
             bn ? "প্রতিটি শ্রেণির সিলেবাস বাংলা বা ইংরেজি ভার্সনে ডাউনলোড করুন।" : "Download the syllabus for each class, in the Bangla or English Version.",
           )}
-          <div className="h2-cards is-flush">
-            {syllabusGroups.map((group) => (
-              <div key={group.id} className="h2-card">
-                <h3>{bn ? group.titleBn : group.titleEn}</h3>
-                <ul className="h2-files">
-                  {group.items.map((item) => (
-                    <li key={item.href}>
-                      <a href={item.href} download>
-                        {bn ? item.labelBn : item.label}
-                        <span aria-hidden="true">↓</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
+          {syllabus.length === 0 ? (
+            <p className="h2-empty">{bn ? "সিলেবাসের ফাইল এখনো আপলোড করা হয়নি।" : "The syllabus files have not been uploaded yet."}</p>
+          ) : (
+            <div className="h2-cards is-flush">
+              {syllabus.map((group) => (
+                <div key={group.id} className="h2-card">
+                  <h3>{bn ? group.titleBn : group.titleEn}</h3>
+                  <ul className="h2-files">
+                    {group.items.map((item) => (
+                      <li key={item.href}>
+                        <a href={item.href} download>
+                          {bn ? item.labelBn : item.label}
+                          <span aria-hidden="true">↓</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

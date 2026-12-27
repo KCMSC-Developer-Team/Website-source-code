@@ -5,6 +5,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { SubHero } from "@/components/home/SubHero";
 import "@/components/home/home.css";
 import { uniformContent, uniformPdfUrl } from "@/content/uniform";
+import { publicFileExists } from "@/lib/public-file";
 
 type UniformPageProps = {
   params: Promise<{ locale: string }>;
@@ -82,16 +83,18 @@ export default async function UniformPage({ params }: UniformPageProps) {
         </div>
       </section>
 
-      <section className="h2-section is-dark">
-        <div className="h2-wrap">
-          <p className="h2-kicker">{bn ? "ডাউনলোড" : "Download"}</p>
-          <h2 className="h2-title">{bn ? "পূর্ণাঙ্গ স্কুল ড্রেস বিবরণী" : "Full dress code details"}</h2>
-          <div className="h2-buttons">
-            <a href={uniformPdfUrl} download className="h2-pill is-light">{bn ? "স্কুল ড্রেসের বিবরণ ডাউনলোড" : "Download dress code details"}</a>
-            <Link href={`/${locale}/admissions`} className="h2-pill is-outline">{bn ? "ভর্তি তথ্যে ফিরুন" : "Back to admissions"}</Link>
+      {publicFileExists(uniformPdfUrl) ? (
+        <section className="h2-section is-dark">
+          <div className="h2-wrap">
+            <p className="h2-kicker">{bn ? "ডাউনলোড" : "Download"}</p>
+            <h2 className="h2-title">{bn ? "পূর্ণাঙ্গ স্কুল ড্রেস বিবরণী" : "Full dress code details"}</h2>
+            <div className="h2-buttons">
+              <a href={uniformPdfUrl} download className="h2-pill is-light">{bn ? "স্কুল ড্রেসের বিবরণ ডাউনলোড" : "Download dress code details"}</a>
+              <Link href={`/${locale}/admissions`} className="h2-pill is-outline">{bn ? "ভর্তি তথ্যে ফিরুন" : "Back to admissions"}</Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      ) : null}
     </div>
   );
 }

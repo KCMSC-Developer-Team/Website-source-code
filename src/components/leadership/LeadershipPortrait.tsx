@@ -26,9 +26,6 @@ export function LeadershipPortrait({ src, alt, label }: LeadershipPortraitProps)
       ) : (
         <div className="absolute inset-4 flex flex-col items-center justify-center border border-dashed border-[#b8b09e] bg-[#f4f0e7] text-center">
           <span className="text-[12px] font-medium uppercase tracking-[.2em] text-[#176b45]">{label}</span>
-          <span className="mt-3 max-w-[170px] text-xs leading-5 text-[#7a8079]">
-            Add portrait here
-          </span>
         </div>
       )}
 

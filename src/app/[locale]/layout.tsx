@@ -63,7 +63,8 @@ export default async function LocaleLayout({
       <Footer locale={locale} />
       {SHOW_KNOWLEDGE_QUIZ && <KnowledgeQuiz locale={locale} />}
       <SitePopup locale={locale} />
-      <SpeedInsights />
+      {/* The script only exists on Vercel; elsewhere it is a 404 on every page. */}
+      {process.env.VERCEL ? <SpeedInsights /> : null}
     </div>
   );
 }
