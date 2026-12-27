@@ -2709,3 +2709,28 @@ html {
     mask-image: none;
   }
 }
+
+/* ==========================================================================
+   Phone layout. Everything here is limited to small screens.
+   ========================================================================== */
+@media (max-width: 640px) {
+  /* iOS zooms into any field with text smaller than 16px. */
+  html body input:not([type="checkbox"]):not([type="radio"]):not([class*="text-3xl"]),
+  html body select,
+  html body textarea { font-size: 16px; }
+
+  /* Keep the smallest labels readable. */
+  .text-\[9px\], .text-\[10px\] { font-size: 11px; }
+
+  /* Menu: page links first, sign-in portals after them. */
+  .kc-menu-panel { display: flex; flex-direction: column; }
+  .kc-menu-panel > * { flex: 0 0 auto; }
+  .kc-menu-portals { order: 2; margin-top: 24px; border-bottom: 0; padding-bottom: 0; }
+  .kc-menu-note { order: 3; }
+  .kc-menu-portals nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kc-menu-portals nav a { gap: 8px; padding: 10px; font-size: 13px; line-height: 1.3; }
+
+  /* Faculty strip: two readable cards and a peek of the third; swipe for more. */
+  .kc-faculty-columns { grid-template-columns: repeat(3, 46%); gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .kc-faculty-column { scroll-snap-align: start; }
+}

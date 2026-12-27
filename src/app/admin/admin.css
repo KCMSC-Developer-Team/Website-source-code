@@ -229,3 +229,19 @@
 @media (max-width: 700px) {
   .ad-fields, .ad-fields.is-three, .ad-dl, .ad-tiles { grid-template-columns: 1fr; }
 }
+
+/* Phones: show table rows as cards instead of squeezing the columns. */
+@media (max-width: 640px) {
+  .kc-admin main .ad-stack { overflow: visible; }
+  .kc-admin main .ad-stack table { display: block; min-width: 0; }
+  .kc-admin main .ad-stack thead { display: block; }
+  .kc-admin main .ad-stack thead tr { display: block; }
+  .kc-admin main .ad-stack thead th { display: none; }
+  .kc-admin main .ad-stack thead th:first-child { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+  .kc-admin main .ad-stack thead th:first-child::after { content: "Select all"; }
+  .kc-admin main .ad-stack tbody { display: block; }
+  .kc-admin main .ad-stack tbody tr { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; padding: 12px 14px; border-top: 1px solid #e8ebee; }
+  .kc-admin main .ad-stack tbody td { display: block; grid-column: 2; padding: 3px 0; border: 0; overflow-wrap: anywhere; }
+  .kc-admin main .ad-stack tbody td:first-child { grid-column: 1; grid-row: 1; }
+  .kc-admin main .ad-stack tbody td[data-label]::before { content: attr(data-label) ": "; color: #667380; font-size: 12px; }
+}

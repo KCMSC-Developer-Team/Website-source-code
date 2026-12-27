@@ -705,7 +705,7 @@ export function Navbar({ locale }: { locale: Locale }) {
           onMouseDown={closeMobile}
         >
           <div
-            className="ml-auto h-full w-full max-w-[480px] overflow-y-auto border-l border-[#d9d8cf] bg-[#f7f5ef] px-6 pb-10 pt-[96px] sm:px-10"
+            className="kc-menu-panel ml-auto h-full w-full max-w-[480px] overflow-y-auto border-l border-[#d9d8cf] bg-[#f7f5ef] px-6 pb-10 pt-[96px] sm:px-10"
             onMouseDown={(event) => event.stopPropagation()}
           >
             <div className="flex items-end justify-between border-b border-[#d9d8cf] pb-5">
@@ -724,7 +724,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                 ×
               </button>
             </div>
-            <div className="mt-6 border-b border-[#d9d8cf] pb-5">
+            <div className="kc-menu-portals mt-6 border-b border-[#d9d8cf] pb-5">
               <p className="kc-classic-kicker">
                 {text("Portal logins", "পোর্টাল লগইন")}
               </p>
@@ -813,7 +813,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                 ))}
               </div>
             </div>
-            <div className="mt-5 rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5">
+            <div className="kc-menu-note mt-5 rounded-xl border border-[#d9d8cf] bg-[#fffdf8] p-5">
               <p className="text-sm leading-6 text-[#69716b]">
                 {text(
                   "Find admission information, school notices and contact details in one place.",

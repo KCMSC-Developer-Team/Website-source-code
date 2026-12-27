@@ -289,7 +289,7 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
           <button
             type="button"
             onClick={() => setRefreshKey((v) => v + 1)}
-            className="font-semibold underline underline-offset-4"
+            className="min-h-8 sm:min-h-0 font-semibold underline underline-offset-4"
           >
             {copy.retry}
           </button>
@@ -317,7 +317,7 @@ export default function AcademicCalendar({ locale }: { locale: Locale }) {
                   setView({ year: now.getFullYear(), month: now.getMonth() });
                   setSelected(dateKey(now));
                 }}
-                className="mt-1 text-xs font-semibold text-[#176b45] hover:underline"
+                className="min-h-8 sm:min-h-0 mt-1 text-xs font-semibold text-[#176b45] hover:underline"
               >
                 {copy.today}
               </button>

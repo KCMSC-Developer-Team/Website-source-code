@@ -899,7 +899,7 @@ export default function TeachersAdmin({
           <button type="submit" className="ad-btn">Search</button>
         </form>
 
-        <div className="overflow-x-auto">
+        <div className="ad-stack overflow-x-auto">
           <table className="w-full min-w-[850px] text-left text-sm">
             <thead className="bg-[#f1f3f5] text-[12px] uppercase tracking-wider text-[#667380]">
               <tr>
@@ -954,17 +954,17 @@ export default function TeachersAdmin({
                       {teacher.university ? ` · ${teacher.university}` : ""}
                     </p>
                   </td>
-                  <td className="px-4 py-3 font-mono text-xs">
+                  <td data-label="Employee ID" className="px-4 py-3 font-mono text-xs">
                     {teacher.staffId}
                   </td>
-                  <td className="px-4 py-3 text-xs">
+                  <td data-label="Wing" className="px-4 py-3 text-xs">
                     {teacher.wing}
                     <p className="mt-1 text-[#667380]">
                       {teacher.subjects.join(", ") || "No subject assigned"}
                     </p>
                   </td>
-                  <td className="px-4 py-3">{teacher.designation}</td>
-                  <td className="px-4 py-3">
+                  <td data-label="Designation" className="px-4 py-3">{teacher.designation}</td>
+                  <td data-label="Account" className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => void toggle(teacher, "isActive")}
@@ -973,7 +973,7 @@ export default function TeachersAdmin({
                       {teacher.isActive ? "Active" : "Inactive"}
                     </button>
                   </td>
-                  <td className="px-4 py-3">
+                  <td data-label="Public profile" className="px-4 py-3">
                     <button
                       type="button"
                       onClick={() => void toggle(teacher, "isPublished")}

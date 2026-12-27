@@ -301,7 +301,7 @@ export function ComplaintsDashboard({
         ) : null}
 
         {complaints.length ? (
-          <div className="ad-table-wrap">
+          <div className="ad-table-wrap ad-stack">
             <table>
               <thead>
                 <tr>
@@ -333,12 +333,12 @@ export function ComplaintsDashboard({
                       {CATEGORY_LABELS[complaint.category]}
                       <span className="ad-sub">{complaint.locationDepartment || "Location not provided"}</span>
                     </td>
-                    <td>
+                    <td data-label="Submitted">
                       {formatDate(complaint.createdAt)}
                       {complaint.incidentAt ? <span className="ad-sub">Incident: {formatDate(complaint.incidentAt)}</span> : null}
                     </td>
-                    <td><Badge tone={priorityTone[complaint.priority]}>{PRIORITY_LABELS[complaint.priority]}</Badge></td>
-                    <td><Badge tone={statusTone[complaint.status]}>{STATUS_LABELS[complaint.status]}</Badge></td>
+                    <td data-label="Priority"><Badge tone={priorityTone[complaint.priority]}>{PRIORITY_LABELS[complaint.priority]}</Badge></td>
+                    <td data-label="Status"><Badge tone={statusTone[complaint.status]}>{STATUS_LABELS[complaint.status]}</Badge></td>
                   </tr>
                 ))}
               </tbody>

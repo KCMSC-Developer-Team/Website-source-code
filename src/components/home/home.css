@@ -431,3 +431,21 @@
   .kc-home2 .h2-message-portrait:has(.h2-profile-photo) { position: static; }
   .kc-home2 .h2-profile-photo + .h2-identity { margin-top: 20px; }
 }
+
+/* Phones */
+@media (max-width: 640px) {
+  .kc-home2 .h2-buttons > * { flex: 1 1 100%; justify-content: center; text-align: center; }
+  .kc-home2 .h2-link { display: inline-block; padding-block: 4px; }
+  .kc-home2 select.h2-field, .kc-home2 .h2-field input { font-size: 16px; }
+
+  /* Staff and coordinator tiles sit two to a row instead of one very long column. */
+  .kc-home2 .h2-people:has(.h2-person.is-compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kc-home2 .h2-person.is-compact { padding: 8px; }
+  .kc-home2 .h2-person.is-compact > div:last-child { padding: 10px 2px 4px; }
+  .kc-home2 .h2-person.is-compact h3 { font-size: 0.98rem; overflow-wrap: anywhere; }
+  .kc-home2 .h2-person.is-compact small { font-size: 11px; letter-spacing: 0.04em; }
+  .kc-home2 .h2-person.is-compact p { font-size: 12px; line-height: 1.55; }
+  .kc-home2 .h2-person.is-compact > :first-child > div:last-child { left: 6px; top: 6px; width: 32px; height: 32px; }
+  .kc-home2 .h2-person.is-compact > :first-child > div:last-child img { width: 24px; height: 24px; }
+  .kc-home2 .h2-person.is-compact > :first-child span { padding-inline: 4px; letter-spacing: 0.08em; }
+}

@@ -129,7 +129,7 @@ export default async function BloggerDashboard() {
             </Link>
           </section>
 
-          <section aria-label="Writing statistics" className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label="Writing statistics" className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             {stats.map(({ label, value, note, icon: Icon, tone }) => (
               <article
                 key={label}

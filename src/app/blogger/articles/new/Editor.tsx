@@ -164,7 +164,7 @@ export default function Editor() {
             rows={2}
             placeholder="Write an excerpt (optional). This may appear on article cards and search previews."
             aria-label="Article excerpt"
-            className="w-full resize-y rounded-lg border border-[#e1e3dc] bg-white px-3 py-3 text-sm leading-6 outline-none focus:border-[#176b45] focus:ring-2 focus:ring-[#176b45]/10"
+            className="min-h-28 w-full resize-y rounded-lg sm:min-h-0 border border-[#e1e3dc] bg-white px-3 py-3 text-sm leading-6 outline-none focus:border-[#176b45] focus:ring-2 focus:ring-[#176b45]/10"
           />
         </div>
       </section>

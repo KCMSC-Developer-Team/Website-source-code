@@ -115,7 +115,7 @@ export function BloggerSidebar() {
         </Link>
         <nav
           aria-label="Blogger workspace"
-          className="mt-4 flex gap-2 overflow-x-auto pb-1"
+          className="mt-4 grid grid-cols-3 gap-2 pb-1 sm:flex sm:overflow-x-auto"
         >
           {navigation.map(({ label, href, icon: Icon }, index) => (
             <Link
