@@ -2,12 +2,13 @@
  * Everything uploaded through the site, and where each item is used.
  * Complaint attachments and admission certificates are private records and are left out on purpose.
  */
-import { readdir, rm, stat, unlink } from "node:fs/promises";
+import { readdir, stat } from "node:fs/promises";
 import path from "node:path";
-import { del } from "@vercel/blob";
+import type { Download } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { isNoticeBlobUrl } from "@/lib/notice-images";
-import { getStorageRoot, getUploadPath, getUploadsRoot } from "@/lib/storage";
+import { getUploadsRoot } from "@/lib/storage";
+import { readTrashEntry, removeTrashEntry, restoreFile, trashRecord, trashUpload, type MediaRef } from "@/lib/trash";
 
 export const MEDIA_FOLDERS: Record<string, string> = {
   notifications: "Notices",
@@ -150,73 +151,167 @@ export async function readStoredImage(key: string): Promise<string | null> {
   return null;
 }
 
-async function detachFromNotices(matches: (url: string) => boolean) {
+async function noticeRefs(matches: (url: string) => boolean) {
   const notices = await prisma.notice.findMany({ select: { id: true, imageUrls: true } });
-  for (const notice of notices) {
-    const imageUrls = notice.imageUrls.filter((url) => !matches(url));
-    if (imageUrls.length !== notice.imageUrls.length) {
-      await prisma.notice.update({ where: { id: notice.id }, data: { imageUrls } });
-    }
-  }
+  return notices.flatMap((notice) =>
+    notice.imageUrls.flatMap((url, index): MediaRef[] => (matches(url) ? [{ type: "notice", id: notice.id, url, index }] : [])),
+  );
 }
 
-/** Clear every reference to an uploaded file so no page is left with a broken image. */
-async function detachFile(folder: string, name: string) {
+export function downloadRef(row: Download): MediaRef {
+  return { type: "download", row: { ...row, createdAt: row.createdAt.toISOString(), updatedAt: row.updatedAt.toISOString() } };
+}
+
+/** Everything that points at an uploaded file, recorded so it can be cleared and later put back. */
+async function findFileRefs(folder: string, name: string): Promise<MediaRef[]> {
   const needle = `/uploads/${folder}/${name}`;
   const contains = { contains: needle };
-  await detachFromNotices((url) => url.includes(needle));
-  await prisma.galleryItem.deleteMany({ where: { imageUrl: contains } });
-  await prisma.sitePopup.updateMany({ where: { imageUrl: contains }, data: { imageUrl: null, isActive: false } });
-  await prisma.teacherProfile.updateMany({ where: { photoUrl: contains }, data: { photoUrl: null } });
-  await prisma.bloggerProfile.updateMany({ where: { photoUrl: contains }, data: { photoUrl: null } });
-  await prisma.alumniMessage.updateMany({ where: { photoUrl: contains }, data: { photoUrl: null } });
-  await prisma.blogArticle.updateMany({ where: { featuredImage: contains }, data: { featuredImage: null } });
-  if (folder === "downloads") await prisma.download.deleteMany({ where: { storedName: name } });
+  const [galleryItems, popups, teachers, bloggers, alumni, featured, articles, events, download] = await Promise.all([
+    prisma.galleryItem.findMany({ where: { imageUrl: contains } }),
+    prisma.sitePopup.findMany({ where: { imageUrl: contains } }),
+    prisma.teacherProfile.findMany({ where: { photoUrl: contains }, select: { id: true, photoUrl: true } }),
+    prisma.bloggerProfile.findMany({ where: { photoUrl: contains }, select: { id: true, photoUrl: true } }),
+    prisma.alumniMessage.findMany({ where: { photoUrl: contains }, select: { id: true, photoUrl: true } }),
+    prisma.blogArticle.findMany({ where: { featuredImage: contains }, select: { id: true, featuredImage: true } }),
+    prisma.blogArticle.findMany({ where: { content: contains }, select: { id: true, content: true } }),
+    prisma.event.findMany({ where: { photoUrls: contains }, select: { id: true, photoUrls: true } }),
+    folder === "downloads" ? prisma.download.findFirst({ where: { storedName: name } }) : null,
+  ]);
 
-  for (const article of await prisma.blogArticle.findMany({ where: { content: contains }, select: { id: true, content: true } })) {
-    const content = article.content.replace(/<img\b[^>]*>/gi, (tag) => (tag.includes(needle) ? "" : tag));
-    await prisma.blogArticle.update({ where: { id: article.id }, data: { content } });
-  }
-  for (const event of await prisma.event.findMany({ where: { photoUrls: contains }, select: { id: true, photoUrls: true } })) {
-    let urls: string[] = [];
+  const refs = await noticeRefs((url) => url.includes(needle));
+  galleryItems.forEach((item) => refs.push({ type: "galleryItem", row: { ...item, createdAt: item.createdAt.toISOString() } }));
+  popups.forEach((p) => refs.push({ type: "popup", id: p.id, imageUrl: p.imageUrl!, isActive: p.isActive }));
+  teachers.forEach((t) => refs.push({ type: "teacher", id: t.id, value: t.photoUrl! }));
+  bloggers.forEach((b) => refs.push({ type: "blogger", id: b.id, value: b.photoUrl! }));
+  alumni.forEach((a) => refs.push({ type: "alumni", id: a.id, value: a.photoUrl! }));
+  featured.forEach((a) => refs.push({ type: "featured", id: a.id, value: a.featuredImage! }));
+  articles.forEach((a) =>
+    refs.push({ type: "content", id: a.id, before: a.content, after: a.content.replace(/<img\b[^>]*>/gi, (tag) => (tag.includes(needle) ? "" : tag)) }),
+  );
+  events.forEach((event) => {
     try {
-      urls = JSON.parse(event.photoUrls ?? "[]") as string[];
+      const urls = JSON.parse(event.photoUrls ?? "[]") as string[];
+      refs.push({ type: "eventPhotos", id: event.id, before: event.photoUrls!, after: JSON.stringify(urls.filter((url) => !url.includes(needle))) });
     } catch {
-      continue;
+      // Not a JSON list, so there is nothing safe to rewrite.
     }
-    await prisma.event.update({ where: { id: event.id }, data: { photoUrls: JSON.stringify(urls.filter((url) => !url.includes(needle))) } });
+  });
+  if (download) refs.push(downloadRef(download));
+  return refs;
+}
+
+/** Clear references so no page is left with a broken image. */
+async function detach(refs: MediaRef[]) {
+  const noticeIds = [...new Set(refs.flatMap((ref) => (ref.type === "notice" ? [ref.id] : [])))];
+  for (const id of noticeIds) {
+    const removed = new Set(refs.flatMap((ref) => (ref.type === "notice" && ref.id === id ? [ref.url] : [])));
+    const notice = await prisma.notice.findUnique({ where: { id }, select: { imageUrls: true } });
+    if (notice) await prisma.notice.update({ where: { id }, data: { imageUrls: notice.imageUrls.filter((url) => !removed.has(url)) } });
+  }
+  for (const ref of refs) {
+    if (ref.type === "galleryItem") await prisma.galleryItem.deleteMany({ where: { id: ref.row.id } });
+    else if (ref.type === "popup") await prisma.sitePopup.updateMany({ where: { id: ref.id }, data: { imageUrl: null, isActive: false } });
+    else if (ref.type === "teacher") await prisma.teacherProfile.updateMany({ where: { id: ref.id }, data: { photoUrl: null } });
+    else if (ref.type === "blogger") await prisma.bloggerProfile.updateMany({ where: { id: ref.id }, data: { photoUrl: null } });
+    else if (ref.type === "alumni") await prisma.alumniMessage.updateMany({ where: { id: ref.id }, data: { photoUrl: null } });
+    else if (ref.type === "featured") await prisma.blogArticle.updateMany({ where: { id: ref.id }, data: { featuredImage: null } });
+    else if (ref.type === "eventCover") await prisma.event.updateMany({ where: { id: ref.id }, data: { coverImage: null } });
+    else if (ref.type === "careerImage") await prisma.career.updateMany({ where: { id: ref.id }, data: { imageData: null } });
+    else if (ref.type === "content") await prisma.blogArticle.updateMany({ where: { id: ref.id }, data: { content: ref.after } });
+    else if (ref.type === "eventPhotos") await prisma.event.updateMany({ where: { id: ref.id }, data: { photoUrls: ref.after } });
+    else if (ref.type === "download") await prisma.download.deleteMany({ where: { id: ref.row.id } });
   }
 }
 
+/** Put references back, without overwriting anything that was changed after the deletion. */
+async function reattach(refs: MediaRef[]) {
+  for (const ref of refs) {
+    if (ref.type === "notice") {
+      const notice = await prisma.notice.findUnique({ where: { id: ref.id }, select: { imageUrls: true } });
+      if (notice && !notice.imageUrls.includes(ref.url)) {
+        const imageUrls = [...notice.imageUrls];
+        imageUrls.splice(ref.index, 0, ref.url);
+        await prisma.notice.update({ where: { id: ref.id }, data: { imageUrls } });
+      }
+    } else if (ref.type === "galleryItem") {
+      const [gallery, existing] = await Promise.all([
+        prisma.gallery.findUnique({ where: { id: ref.row.galleryId }, select: { id: true } }),
+        prisma.galleryItem.findUnique({ where: { id: ref.row.id }, select: { id: true } }),
+      ]);
+      if (gallery && !existing) await prisma.galleryItem.create({ data: { ...ref.row, createdAt: new Date(ref.row.createdAt) } });
+    } else if (ref.type === "popup") {
+      await prisma.sitePopup.updateMany({ where: { id: ref.id, imageUrl: null }, data: { imageUrl: ref.imageUrl, isActive: ref.isActive } });
+    } else if (ref.type === "teacher") {
+      await prisma.teacherProfile.updateMany({ where: { id: ref.id, photoUrl: null }, data: { photoUrl: ref.value } });
+    } else if (ref.type === "blogger") {
+      await prisma.bloggerProfile.updateMany({ where: { id: ref.id, photoUrl: null }, data: { photoUrl: ref.value } });
+    } else if (ref.type === "alumni") {
+      await prisma.alumniMessage.updateMany({ where: { id: ref.id, photoUrl: null }, data: { photoUrl: ref.value } });
+    } else if (ref.type === "featured") {
+      await prisma.blogArticle.updateMany({ where: { id: ref.id, featuredImage: null }, data: { featuredImage: ref.value } });
+    } else if (ref.type === "eventCover") {
+      await prisma.event.updateMany({ where: { id: ref.id, coverImage: null }, data: { coverImage: ref.value } });
+    } else if (ref.type === "careerImage") {
+      await prisma.career.updateMany({ where: { id: ref.id, imageData: null }, data: { imageData: ref.value } });
+    } else if (ref.type === "content") {
+      await prisma.blogArticle.updateMany({ where: { id: ref.id, content: ref.after }, data: { content: ref.before } });
+    } else if (ref.type === "eventPhotos") {
+      await prisma.event.updateMany({ where: { id: ref.id, photoUrls: ref.after }, data: { photoUrls: ref.before } });
+    } else if (ref.type === "download") {
+      const existing = await prisma.download.findFirst({ where: { OR: [{ id: ref.row.id }, { storedName: ref.row.storedName }] } });
+      if (!existing) await prisma.download.create({ data: { ...ref.row, createdAt: new Date(ref.row.createdAt), updatedAt: new Date(ref.row.updatedAt) } });
+    }
+  }
+}
+
+/** Move one gallery item to the trash. */
 export async function removeMedia(key: string) {
   const file = fileKeyParts(key);
   if (file) {
     const [folder, name] = file;
-    const target = getUploadPath(folder, name);
-    await detachFile(folder, name);
-    await unlink(target).catch((error) => {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    });
-    // Resized copies made by the uploads route.
-    const cacheDir = path.join(getStorageRoot(), "cache", folder);
-    for (const cached of await readdir(cacheDir).catch(() => [] as string[])) {
-      if (cached.startsWith(`${name}.`)) await rm(path.join(cacheDir, cached), { force: true });
-    }
+    const refs = await findFileRefs(folder, name);
+    const download = refs.find((ref) => ref.type === "download");
+    await trashUpload(folder, name, { name: download?.type === "download" ? download.row.originalName : name, refs });
+    await detach(refs);
     return;
   }
 
   if (key.startsWith("blob:")) {
     const url = key.slice(5);
     if (!isNoticeBlobUrl(url)) throw new Error("Unknown media item.");
-    await detachFromNotices((value) => value === url);
-    await del(url).catch((error) => console.error("Unable to delete stored blob.", error));
+    const refs = await noticeRefs((value) => value === url);
+    await trashRecord({ name: path.basename(new URL(url).pathname), sizeBytes: 0, source: { kind: "blob", folder: "notifications", url }, refs });
+    await detach(refs);
     return;
   }
 
   const [prefix, kind, id] = key.split(":");
-  if (prefix !== "db" || !id) throw new Error("Unknown media item.");
-  if (kind === "event") await prisma.event.update({ where: { id }, data: { coverImage: null } });
-  else if (kind === "career") await prisma.career.update({ where: { id }, data: { imageData: null } });
-  else if (kind === "blog") await prisma.blogArticle.update({ where: { id }, data: { featuredImage: null } });
-  else throw new Error("Unknown media item.");
+  const value = prefix === "db" && id ? await readStoredImage(key) : null;
+  if (!value || !id) throw new Error("Unknown media item.");
+  let ref: MediaRef;
+  let folder: string;
+  let name: string;
+  if (kind === "event") {
+    ref = { type: "eventCover", id, value };
+    folder = "events";
+    name = `Event: ${(await prisma.event.findUniqueOrThrow({ where: { id } })).titleEn}`;
+  } else if (kind === "career") {
+    ref = { type: "careerImage", id, value };
+    folder = "careers";
+    name = `Career: ${(await prisma.career.findUniqueOrThrow({ where: { id } })).titleEn}`;
+  } else {
+    ref = { type: "featured", id, value };
+    folder = "blog";
+    name = `Article: ${(await prisma.blogArticle.findUniqueOrThrow({ where: { id } })).title}`;
+  }
+  await trashRecord({ name, sizeBytes: dataSize(value), source: { kind: "stored", folder }, refs: [ref] });
+  await detach([ref]);
+}
+
+export async function restoreMedia(id: string) {
+  const entry = await readTrashEntry(id);
+  if (!entry) throw new Error("This item is no longer in the trash.");
+  await restoreFile(entry);
+  await reattach(entry.refs);
+  await removeTrashEntry(id);
 }

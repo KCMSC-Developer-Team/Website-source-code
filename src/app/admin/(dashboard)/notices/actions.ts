@@ -1,9 +1,9 @@
 "use server";
 
 import { z } from "zod";
+import { trashRecord, trashUpload } from "@/lib/trash";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { unlink } from "node:fs/promises";
 import { del } from "@vercel/blob";
 import path from "node:path";
 import { prisma } from "@/lib/db";
@@ -52,16 +52,15 @@ function parseForm(formData: FormData) {
 async function removeNoticeImages(urls: string[]) {
   for (const url of urls) {
     if (isNoticeBlobUrl(url)) {
-      await del(url).catch((error) => {
-        console.error("Unable to delete notice image from Vercel Blob.", error);
-      });
+      // Kept in the trash; the blob itself is deleted when that entry expires.
+      await trashRecord({ name: path.basename(new URL(url).pathname), sizeBytes: 0, source: { kind: "blob", folder: "notifications", url }, refs: [] });
       continue;
     }
 
     // Support cleanup of legacy images on VPS deployments.
     const filename = noticeImageFilename(url);
     if (filename) {
-      await unlink(path.join(NOTICE_UPLOAD_DIR, filename)).catch(() => undefined);
+      await trashUpload("notifications", filename);
     }
   }
 }

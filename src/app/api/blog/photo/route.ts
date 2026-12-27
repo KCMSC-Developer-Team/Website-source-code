@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trashUpload } from "@/lib/trash";
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
@@ -103,7 +104,7 @@ export async function POST(req: Request) {
     }
 
     const oldFilename = managedFilename(auth.profile.photoUrl);
-    if (oldFilename) await unlink(getUploadPath("blogger-photos", oldFilename)).catch(() => undefined);
+    if (oldFilename) await trashUpload("blogger-photos", oldFilename).catch(() => undefined);
     revalidatePath("/[locale]/blog", "page");
     revalidatePath("/[locale]/blog/[slug]", "page");
     return NextResponse.json({ ok: true, photoUrl });
@@ -125,7 +126,7 @@ export async function DELETE() {
       data: { photoUrl: null },
     });
     const oldFilename = managedFilename(auth.profile.photoUrl);
-    if (oldFilename) await unlink(getUploadPath("blogger-photos", oldFilename)).catch(() => undefined);
+    if (oldFilename) await trashUpload("blogger-photos", oldFilename).catch(() => undefined);
     revalidatePath("/[locale]/blog", "page");
     revalidatePath("/[locale]/blog/[slug]", "page");
     return NextResponse.json({ ok: true });

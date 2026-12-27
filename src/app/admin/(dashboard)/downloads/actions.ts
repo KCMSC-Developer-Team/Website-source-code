@@ -3,12 +3,12 @@
 import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
 import { logAudit } from "@/lib/audit";
-import { getUploadPath } from "@/lib/storage";
+import { downloadRef } from "@/lib/media";
+import { trashUpload, type MediaRef } from "@/lib/trash";
 
 const downloadSchema = z.object({
   titleEn: z.string().trim().min(1).max(180),
@@ -58,12 +58,11 @@ function parseForm(formData: FormData) {
   });
 }
 
-async function removeStoredFile(storedName: string) {
+/** Moves the file to the trash. */
+async function removeStoredFile(storedName: string, name: string, refs: MediaRef[] = []) {
   if (!/^[a-f0-9-]+\.(pdf|doc|docx|xls|xlsx|ppt|pptx|csv|txt|zip)$/i.test(storedName)) return;
-  await unlink(getUploadPath("downloads", path.basename(storedName))).catch((error) => {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
-      console.error("Unable to remove download file.", error);
-    }
+  await trashUpload("downloads", path.basename(storedName), { name, refs }).catch((error) => {
+    console.error("Unable to remove download file.", error);
   });
 }
 
@@ -94,7 +93,7 @@ export async function updateDownloadAction(id: string, formData: FormData) {
   const existing = await prisma.download.findUniqueOrThrow({ where: { id } });
   await prisma.download.update({ where: { id }, data });
   if (existing.storedName !== data.storedName) {
-    await removeStoredFile(existing.storedName);
+    await removeStoredFile(existing.storedName, existing.originalName);
   }
   await logAudit({
     userId: actor.id,
@@ -110,12 +109,9 @@ export async function updateDownloadAction(id: string, formData: FormData) {
 export async function deleteDownloadAction(formData: FormData) {
   const actor = await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const existing = await prisma.download.findUniqueOrThrow({
-    where: { id },
-    select: { storedName: true },
-  });
+  const existing = await prisma.download.findUniqueOrThrow({ where: { id } });
   await prisma.download.delete({ where: { id } });
-  await removeStoredFile(existing.storedName);
+  await removeStoredFile(existing.storedName, existing.originalName, [downloadRef(existing)]);
   await logAudit({
     userId: actor.id,
     actorLabel: actor.email,

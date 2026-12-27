@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
+import { trashUpload } from "@/lib/trash";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth-options";
 import { prisma } from "@/lib/db";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getUploadPath } from "@/lib/storage";
 import { randomUUID } from "node:crypto";
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
     const photoUrl = `${origin}/uploads/teacher-photos/${filename}`;
     const oldFilename = managedFilename(auth.teacher.photoUrl);
     await prisma.teacherProfile.update({ where: { id: auth.teacher.id }, data: { photoUrl } });
-    if (oldFilename && oldFilename !== filename) await unlink(getUploadPath("teacher-photos", oldFilename)).catch(() => undefined);
+    if (oldFilename && oldFilename !== filename) await trashUpload("teacher-photos", oldFilename).catch(() => undefined);
     return NextResponse.json({ ok: true, photoUrl });
   } catch {
     return NextResponse.json({ error: "Unable to upload the photo." }, { status: 500 });
@@ -60,7 +61,7 @@ export async function DELETE() {
   try {
     const oldFilename = managedFilename(auth.teacher.photoUrl);
     await prisma.teacherProfile.update({ where: { id: auth.teacher.id }, data: { photoUrl: null } });
-    if (oldFilename) await unlink(getUploadPath("teacher-photos", oldFilename)).catch(() => undefined);
+    if (oldFilename) await trashUpload("teacher-photos", oldFilename).catch(() => undefined);
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ error: "Unable to remove the photo." }, { status: 500 });

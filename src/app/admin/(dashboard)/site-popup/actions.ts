@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { trashUpload } from "@/lib/trash";
 import { redirect } from "next/navigation";
-import { unlink } from "node:fs/promises";
 import path from "node:path";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/session";
@@ -60,7 +60,7 @@ function parseForm(formData: FormData): { data: ParsedPopup } | { error: string 
 async function removePopupImage(url: string) {
   const filename = sitePopupFilename(url);
   if (!filename) return;
-  await unlink(path.join(getUploadPath("site-popup"), filename)).catch(() => undefined);
+  await trashUpload("site-popup", filename);
 }
 
 export async function saveSitePopupAction(formData: FormData) {

@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { fileKeyParts, isImageName, readStoredImage } from "@/lib/media";
 import { getCurrentAdmin } from "@/lib/session";
 import { getUploadPath } from "@/lib/storage";
+import { readTrashEntry, trashFilePath } from "@/lib/trash";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,18 +15,29 @@ export async function GET(request: Request) {
   if (!(await getCurrentAdmin())) return new NextResponse("Not authorized", { status: 401 });
 
   const { searchParams } = new URL(request.url);
-  const key = searchParams.get("key") ?? "";
+  let key = searchParams.get("key") ?? "";
   const thumbnail = searchParams.has("w");
-  const file = fileKeyParts(key);
 
   try {
+    // "trash:<id>" previews something waiting in the trash.
+    const trashed = key.startsWith("trash:") ? await readTrashEntry(key.slice(6)) : null;
+    const source = trashed?.source;
+    let stored: string | null = null;
+    if (source?.kind === "stored") {
+      const ref = trashed!.refs[0];
+      stored = ref && "value" in ref ? ref.value : null;
+    } else if (source?.kind === "file") {
+      key = `file:${source.folder}/${source.file}`;
+    }
+    const file = fileKeyParts(key);
+
     let bytes: Buffer;
     let type = "application/octet-stream";
     let attachment: string | null = null;
 
     if (file) {
       const [folder, name] = file;
-      bytes = await readFile(getUploadPath(folder, name));
+      bytes = await readFile(trashed ? trashFilePath(trashed.id) : getUploadPath(folder, name));
       if (isImageName(name)) {
         const extension = path.extname(name).slice(1).toLowerCase();
         type = `image/${extension === "jpg" ? "jpeg" : extension}`;
@@ -33,7 +45,7 @@ export async function GET(request: Request) {
         attachment = name;
       }
     } else {
-      const match = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec((key.startsWith("db:") && (await readStoredImage(key))) || "");
+      const match = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(stored ?? ((key.startsWith("db:") && (await readStoredImage(key))) || ""));
       if (!match) return new NextResponse("Not found", { status: 404 });
       type = match[1]!;
       bytes = Buffer.from(match[2]!, "base64");

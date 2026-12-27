@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { trashUpload } from "@/lib/trash";
 import { getCurrentAdmin } from "@/lib/session";
 import { prisma } from "@/lib/db";
 import { hashPassword } from "@/lib/password";
@@ -162,7 +163,7 @@ export async function POST(req: Request) {
     photoCommitted = true;
     if (savedPhotoPath && oldTeacher?.photoUrl && oldTeacher.photoUrl !== newPhotoUrl) {
       const oldFilename = managedFilename(oldTeacher.photoUrl);
-      if (oldFilename) await unlink(getUploadPath("teacher-photos", oldFilename)).catch(() => undefined);
+      if (oldFilename) await trashUpload("teacher-photos", oldFilename).catch(() => undefined);
     }
     revalidatePath("/en/teachers");
     revalidatePath("/bn/teachers");
