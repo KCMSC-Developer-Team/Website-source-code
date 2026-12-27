@@ -1,6 +1,7 @@
 import { publicPageMetadata } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { SubpageHero } from "@/components/subpage/SubpageKit";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import { GalleryExplorer, type GalleryCollection } from "@/components/gallery/GalleryExplorer";
 import { isLocale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
@@ -21,24 +22,25 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
   const galleries = await prepare(bn ? "bn" : "en");
 
   return (
-    <main className="kc-gallery-page bg-[#f7f5ef] text-[#1c3d30]">
-      <SubpageHero
-        kicker={bn ? "স্কুলজীবনের মুহূর্ত" : "THE GALLERY"}
+    <div className="kc-homepage kc-home2 kc-gallery-page" data-no-reveal>
+      <SubHero
+        image="/kcmsc/media/students_having_fun_after_sports.jpg"
+        imageAlt={bn ? "খেলাধুলার পর কেসিএমএসসি শিক্ষার্থীরা" : "KCMSC students together after sports"}
+        kicker={bn ? "স্কুলজীবনের মুহূর্ত" : "The gallery"}
         title={bn ? "স্মৃতির ছবি, ব্যানার ও ভিডিও।" : "Photos, banners and videos from school life."}
         body={
           bn
             ? "ক্লাস, খেলাধুলা, সাংস্কৃতিক অনুষ্ঠান ও শিক্ষা সফরের মুহূর্তগুলো এক জায়গায়।"
             : "Classes, sport, cultural programmes and educational trips, gathered in one place."
         }
-        image="/kcmsc/media/vibrant_student_life2.jpg"
-        imageAlt={bn ? "কেসিএমএসসি শিক্ষার্থীরা" : "KCMSC students at school"}
-        priority
       />
 
-      <section className="mx-auto max-w-[1240px] px-5 pb-24 pt-14 sm:px-8 sm:pt-20 lg:px-10">
-        <GalleryExplorer locale={bn ? "bn" : "en"} galleries={galleries} />
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <GalleryExplorer locale={bn ? "bn" : "en"} galleries={galleries} />
+        </div>
       </section>
-    </main>
+    </div>
   );
 }
 

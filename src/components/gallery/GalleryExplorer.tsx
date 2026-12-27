@@ -110,9 +110,9 @@ export function GalleryExplorer({ locale, galleries }: { locale: "en" | "bn"; ga
 
   if (galleries.length === 0) {
     return (
-      <div className="rounded-[28px] border border-dashed border-[#c9d6cc] bg-white px-6 py-16 text-center">
-        <h3 className="font-heading text-2xl text-[#12324A]">{t.noGalleriesTitle}</h3>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#64748B]">{t.noGalleriesBody}</p>
+      <div className="h2-empty">
+        <h3>{t.noGalleriesTitle}</h3>
+        <p>{t.noGalleriesBody}</p>
       </div>
     );
   }
@@ -122,28 +122,19 @@ export function GalleryExplorer({ locale, galleries }: { locale: "en" | "bn"; ga
   return (
     <div>
       <Reveal>
-        <div className="flex flex-wrap gap-2.5" role="tablist" aria-label={bn ? "মিডিয়ার ধরন" : "Media type"}>
-          {filters.map((key) => {
-            const active = filter === key;
-            return (
-              <button
-                key={key}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setFilter(key)}
-                disabled={key !== "ALL" && counts[key] === 0}
-                className={`rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
-                  active
-                    ? "border-[#176B45] bg-[#176B45] text-white shadow-[0_10px_24px_-12px_rgba(23,107,69,.55)]"
-                    : "border-[#d5ddd6] bg-white text-[#1c3d30] hover:-translate-y-0.5 hover:border-[#1F8A5B] hover:bg-[#e3f2e9]"
-                }`}
-              >
-                {t.filters[key]}
-                <span className={`ml-2 text-xs ${active ? "text-white/75" : "text-[#7c847d]"}`}>{counts[key]}</span>
-              </button>
-            );
-          })}
+        <div className="h2-chips" role="group" aria-label={bn ? "মিডিয়ার ধরন" : "Media type"}>
+          {filters.map((key) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+              disabled={key !== "ALL" && counts[key] === 0}
+              className={`disabled:cursor-not-allowed disabled:opacity-40 ${filter === key ? "is-active" : ""}`}
+            >
+              {t.filters[key]} {counts[key]}
+            </button>
+          ))}
         </div>
       </Reveal>
 
@@ -153,19 +144,19 @@ export function GalleryExplorer({ locale, galleries }: { locale: "en" | "bn"; ga
           <span className="mt-2 block text-sm text-[#64748B]">{t.emptyBody}</span>
         </p>
       ) : (
-        <div className="mt-14 space-y-20">
+        <div className="space-y-16">
           {visibleGalleries.map((gallery, gi) => {
             let imageCursor = 0;
             return (
               <section key={`${gallery.id}-${filter}`} aria-labelledby={`gallery-${gallery.id}`}>
                 <Reveal>
-                  <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#d5ddd6] pb-6">
-                    <div className="max-w-2xl">
-                      <p className="kc-classic-kicker">{String(gi + 1).padStart(2, "0")} · {t.collection}</p>
-                      <h2 id={`gallery-${gallery.id}`} className="kc-classic-title mt-3 !text-[clamp(1.9rem,3.4vw,3rem)]">{gallery.title}</h2>
-                      {gallery.summary ? <p className="mt-4 text-[15px] leading-7 text-[#69716b]">{gallery.summary}</p> : null}
+                  <div className="h2-head">
+                    <div>
+                      <p className="h2-kicker">{String(gi + 1).padStart(2, "0")} · {t.collection}</p>
+                      <h2 id={`gallery-${gallery.id}`} className="h2-title">{gallery.title}</h2>
+                      {gallery.summary ? <p className="h2-muted">{gallery.summary}</p> : null}
                     </div>
-                    <p className="text-sm font-medium text-[#7c847d]">{t.count(gallery.items.length)}</p>
+                    <p>{t.count(gallery.items.length)}</p>
                   </div>
                 </Reveal>
 
@@ -182,7 +173,7 @@ export function GalleryExplorer({ locale, galleries }: { locale: "en" | "bn"; ga
                             type="button"
                             onClick={() => setVideoId(id)}
                             aria-label={`${t.playVideo}${caption ? `: ${caption}` : ""}`}
-                            className="group relative block aspect-video w-full overflow-hidden rounded-[22px] bg-[#0f2a20] text-left shadow-[0_18px_40px_-28px_rgba(18,76,54,.6)]"
+                            className="group relative block aspect-video w-full overflow-hidden rounded-xl bg-[#0f2a20] text-left shadow-[0_18px_40px_-28px_rgba(18,76,54,.6)]"
                           >
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={youtubeThumbnail(id)} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -209,7 +200,7 @@ export function GalleryExplorer({ locale, galleries }: { locale: "en" | "bn"; ga
                             setLightboxIndex(found >= 0 ? found : position);
                           }}
                           aria-label={caption || (isBanner ? t.banner : bn ? "ছবি বড় করে দেখুন" : "Open photo")}
-                          className={`group relative block w-full overflow-hidden rounded-[22px] bg-[#e4e8e2] text-left shadow-[0_18px_40px_-28px_rgba(18,76,54,.5)] ${
+                          className={`group relative block w-full overflow-hidden rounded-xl bg-[#e4e8e2] text-left shadow-[0_18px_40px_-28px_rgba(18,76,54,.5)] ${
                             isBanner ? "aspect-[21/9]" : "aspect-[4/3]"
                           }`}
                         >
@@ -247,7 +238,7 @@ export function GalleryExplorer({ locale, galleries }: { locale: "en" | "bn"; ga
           </div>
           <div className="relative flex min-h-0 flex-1 items-center justify-center px-14 pb-8" onClick={(e) => e.stopPropagation()}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={current.src ?? ""} alt={current.caption ?? ""} className="max-h-full max-w-full rounded-[18px] object-contain shadow-2xl" />
+            <img src={current.src ?? ""} alt={current.caption ?? ""} className="max-h-full max-w-full rounded-xl object-contain shadow-2xl" />
             {lightboxImages.length > 1 ? (
               <>
                 <button type="button" aria-label={t.previous} onClick={() => setLightboxIndex((i) => (i === null ? i : (i - 1 + lightboxImages.length) % lightboxImages.length))} className="absolute left-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#27A872]">
@@ -268,7 +259,7 @@ export function GalleryExplorer({ locale, galleries }: { locale: "en" | "bn"; ga
             <button type="button" onClick={() => setVideoId(null)} aria-label={t.close} className="absolute -top-14 right-0 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#27A872]">
               <FiX className="h-5 w-5" />
             </button>
-            <div className="aspect-video overflow-hidden rounded-[22px] bg-black shadow-2xl">
+            <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-2xl">
               <iframe
                 className="h-full w-full"
                 src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0`}

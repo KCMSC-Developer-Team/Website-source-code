@@ -1,5 +1,8 @@
 import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
+import Link from "next/link";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import { notFound } from "next/navigation";
 import { isLocale } from "@/i18n/config";
 import { prisma } from "@/lib/db";
@@ -43,45 +46,82 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
     const description = bn ? event.descriptionBn : event.descriptionEn;
     const venue = bn ? (event.venueBn || event.venueEn) : (event.venueEn || event.venueBn);
     const image = event.coverImage || gallery[0];
+    const lastDay = event.endAt && event.endAt.toDateString() !== event.startAt.toDateString() ? event.endAt : null;
     return (
-      <article key={event.id} className="grid overflow-hidden border-y border-[#D5DDD7] bg-[#FFFEFA] md:grid-cols-[minmax(0,.92fr)_minmax(0,1.08fr)]">
-        <div className="relative min-h-[240px] bg-[#E4E8E2] md:min-h-[320px]">
-          {image ? <Image src={image} alt={title} fill unoptimized sizes="(min-width: 768px) 45vw, 100vw" className="object-cover transition-transform duration-500 hover:scale-[1.02]" /> : <div className="flex h-full min-h-[240px] items-end bg-[#0B5A40] p-7 text-white"><span className="font-heading text-5xl">KCMSC</span></div>}
-          {event.isFeatured ? <span className="absolute left-4 top-4 bg-[#E6C77A] px-3 py-1.5 text-[12px] font-bold uppercase tracking-[.15em] text-[#12324A]">{bn ? "বিশেষ আয়োজন" : "Featured event"}</span> : null}
-        </div>
-        <div className="flex flex-col items-start p-6 sm:p-8 lg:p-10">
-          <p className="text-[12px] font-bold uppercase tracking-[.18em] text-[#0B6A49]">{date(event.startAt)}{event.endAt && event.endAt.toDateString() !== event.startAt.toDateString() ? ` – ${date(event.endAt)}` : ""}</p>
-          <h3 className="mt-4 font-heading text-3xl leading-tight tracking-[-.025em] text-[#12324A] sm:text-4xl">{title}</h3>
-          {summary ? <p className="mt-4 text-sm font-medium leading-6 text-[#3F5D50]">{summary}</p> : null}
-          {description ? <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#64748B]">{description}</p> : null}
-          {venue ? <p className="mt-5 border-t border-[#E1E6E0] pt-4 text-xs font-semibold uppercase tracking-[.1em] text-[#0B5A40]">{bn ? "স্থান" : "VENUE"} · {venue}</p> : null}
-          {gallery.length > 1 ? <div className="mt-5 grid w-full grid-cols-3 gap-2">{gallery.slice(0, 3).map((url, index) => <div key={`${event.id}-${url}-${index}`} className="relative aspect-[4/3] overflow-hidden bg-[#E4E8E2]"><Image src={url} alt={`${title} ${index + 1}`} fill unoptimized sizes="160px" className="object-cover" /></div>)}</div> : null}
+      <article className={image ? "h2-event" : "h2-event is-text"}>
+        {image ? (
+          <div className="h2-event-media">
+            <Image src={image} alt={title} fill unoptimized sizes="(min-width: 900px) 45vw, 100vw" />
+          </div>
+        ) : null}
+        <div className="h2-event-body">
+          {event.isFeatured ? <p className="h2-tag">{bn ? "বিশেষ আয়োজন" : "Featured event"}</p> : null}
+          <time dateTime={event.startAt.toISOString()}>{date(event.startAt)}{lastDay ? ` – ${date(lastDay)}` : ""}</time>
+          <h3>{title}</h3>
+          {summary ? <p className="h2-event-summary">{summary}</p> : null}
+          {description ? <p className="h2-event-text">{description}</p> : null}
+          {venue ? <p className="h2-event-venue">{bn ? "স্থান" : "Venue"} · {venue}</p> : null}
+          {gallery.length > 1 ? (
+            <div className="h2-event-thumbs">
+              {gallery.slice(0, 3).map((url, index) => (
+                <div key={`${url}-${index}`}><Image src={url} alt={`${title} ${index + 1}`} fill unoptimized sizes="160px" /></div>
+              ))}
+            </div>
+          ) : null}
         </div>
       </article>
     );
   };
 
   return (
-    <main className="min-h-screen bg-[#F7F7F1]">
-      <section className="bg-[#0B5A40] text-white">
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-6 py-16 sm:px-10 sm:py-20 lg:grid-cols-[1fr_.65fr] lg:items-end lg:px-16 lg:py-24">
-          <div>
-            <p className="text-[12px] font-bold uppercase tracking-[.22em] text-[#E6C77A]">{bn ? "স্কুলের আয়োজন ও উদ্‌যাপন" : "SCHOOL EVENTS & CELEBRATIONS"}</p>
-            <h1 className="mt-5 max-w-3xl font-heading text-[clamp(3rem,7vw,6.5rem)] leading-[.92] tracking-[-.045em]">{bn ? "ক্যাম্পাসের স্মরণীয় মুহূর্ত" : "Moments that bring us together."}</h1>
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/media/IMG-20260113-WA0005.jpg"
+        imageAlt={bn ? "পুরস্কারসহ কেসিএমএসসি শিক্ষার্থী ও শিক্ষকরা" : "KCMSC students and teachers with their trophies"}
+        kicker={bn ? "স্কুলের আয়োজন ও উদ্‌যাপন" : "School events & celebrations"}
+        title={bn ? "ক্যাম্পাসের স্মরণীয় মুহূর্ত" : "Moments that bring us together."}
+        body={bn ? "আসন্ন অনুষ্ঠান, স্কুলের উদ্‌যাপন এবং আমাদের শিক্ষার্থী ও কমিউনিটির স্মরণীয় মুহূর্তগুলো এখানে দেখুন।" : "Discover upcoming events, school celebrations and memorable moments from across the KCMSC community."}
+        actions={
+          <>
+            <a href="#upcoming" className="h2-pill is-light">{bn ? "আসন্ন অনুষ্ঠান" : "Upcoming events"}</a>
+            <Link href={`/${locale}/gallery`} className="h2-pill is-outline">{bn ? "গ্যালারি" : "Gallery"}</Link>
+          </>
+        }
+      />
+
+      <section id="upcoming" className="h2-section h2-anchor">
+        <div className="h2-wrap">
+          <div className="h2-head">
+            <div>
+              <p className="h2-kicker">{bn ? "ক্যালেন্ডার" : "The calendar"}</p>
+              <h2 className="h2-title">{bn ? "আসন্ন অনুষ্ঠান" : "Upcoming events"}</h2>
+            </div>
+            <p>{upcoming.length} {bn ? "টি অনুষ্ঠান" : upcoming.length === 1 ? "event" : "events"}</p>
           </div>
-          <p className="max-w-xl text-sm leading-7 text-white/75 sm:text-base">{bn ? "আসন্ন অনুষ্ঠান, স্কুলের উদ্‌যাপন এবং আমাদের শিক্ষার্থী ও কমিউনিটির স্মরণীয় মুহূর্তগুলো এখানে দেখুন।" : "Discover upcoming events, school celebrations and memorable moments from across the KCMSC community."}</p>
+          {upcoming.length ? (
+            <div className="h2-events">{upcoming.map((event) => <EventCard key={event.id} event={event} />)}</div>
+          ) : (
+            <div className="h2-empty">
+              <h3>{bn ? "এখনো কোনো আসন্ন অনুষ্ঠান নেই" : "Nothing scheduled just yet."}</h3>
+              <p>{bn ? "নতুন অনুষ্ঠানের তথ্য প্রকাশিত হলে এখানে দেখা যাবে।" : "Newly published school events will appear here."}</p>
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-6 py-14 sm:px-10 sm:py-20 lg:px-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#CBD5CC] pb-5">
-          <div><p className="text-[12px] font-bold uppercase tracking-[.18em] text-[#0B6A49]">01 / {bn ? "ক্যালেন্ডার" : "THE CALENDAR"}</p><h2 className="mt-2 font-heading text-3xl text-[#12324A] sm:text-4xl">{bn ? "আসন্ন অনুষ্ঠান" : "Upcoming events"}</h2></div>
-          <p className="text-sm text-[#64748B]">{upcoming.length} {bn ? "টি অনুষ্ঠান" : upcoming.length === 1 ? "event" : "events"}</p>
-        </div>
-        {upcoming.length ? <div className="space-y-7">{upcoming.map((event) => <EventCard key={event.id} event={event} />)}</div> : <div className="border border-dashed border-[#CBD5CC] px-6 py-12 text-center"><h3 className="font-heading text-2xl text-[#12324A]">{bn ? "এখনো কোনো আসন্ন অনুষ্ঠান নেই" : "Nothing scheduled just yet."}</h3><p className="mt-2 text-sm text-[#64748B]">{bn ? "নতুন অনুষ্ঠানের তথ্য প্রকাশিত হলে এখানে দেখা যাবে।" : "Newly published school events will appear here."}</p></div>}
-
-        {past.length > 0 ? <div className="mt-20"><div className="mb-8 border-b border-[#CBD5CC] pb-5"><p className="text-[12px] font-bold uppercase tracking-[.18em] text-[#0B6A49]">02 / {bn ? "স্মৃতিচারণ" : "FROM THE ARCHIVE"}</p><h2 className="mt-2 font-heading text-3xl text-[#12324A] sm:text-4xl">{bn ? "আগের অনুষ্ঠান" : "Past events"}</h2></div><div className="space-y-7">{past.map((event) => <EventCard key={event.id} event={event} />)}</div></div> : null}
-      </section>
-    </main>
+      {past.length > 0 ? (
+        <section className="h2-section is-tint">
+          <div className="h2-wrap">
+            <div className="h2-head">
+              <div>
+                <p className="h2-kicker">{bn ? "স্মৃতিচারণ" : "From the archive"}</p>
+                <h2 className="h2-title">{bn ? "আগের অনুষ্ঠান" : "Past events"}</h2>
+              </div>
+            </div>
+            <div className="h2-events">{past.map((event) => <EventCard key={event.id} event={event} />)}</div>
+          </div>
+        </section>
+      ) : null}
+    </div>
   );
 }

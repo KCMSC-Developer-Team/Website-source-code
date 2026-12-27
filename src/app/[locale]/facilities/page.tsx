@@ -2,27 +2,9 @@ import { publicPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { isLocale, type Locale } from "@/i18n/config";
+import { SubHero } from "@/components/home/SubHero";
+import "@/components/home/home.css";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/db";
-
-type FacilityEntry = { title: string; description: string };
-
-async function getFacilityEntries(locale: Locale): Promise<FacilityEntry[]> {
-  try {
-    const rows = await prisma.facility.findMany({
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "asc" }],
-    });
-    if (rows.length > 0) {
-      return rows.map((f) => ({
-        title: locale === "bn" ? f.titleBn : f.titleEn,
-        description: locale === "bn" ? f.descriptionBn : f.descriptionEn,
-      }));
-    }
-  } catch {
-    // Use the built-in institutional content when the CMS is unavailable.
-  }
-  return [];
-}
 
 const copy = {
   en: {
@@ -128,180 +110,99 @@ export default async function FacilitiesPage({ params }: { params: Promise<{ loc
   if (!isLocale(locale)) notFound();
 
   const lang: Locale = locale;
+  const bn = lang === "bn";
   const c = copy[lang];
-  const dbFacilities = await getFacilityEntries(lang);
-  const facilityItems = dbFacilities.length
-    ? dbFacilities.map((item) => item.title + (item.description ? ` — ${item.description}` : ""))
-    : [
-        "Air-conditioned computer laboratories with 50+ PCs and high-speed internet",
-        "Science laboratories for Physics, Chemistry and Biology",
-        "Library with 10,000+ books and digital resources",
-        "Sports facilities and co-curricular activities",
-        "ICT, robotics and coding activities",
-        "Music Club, Language Club and Scout activities",
-        "Conference room and day-care room",
-        "Transportation and residential facilities",
-        "Water purification and backup power",
-        "CCTV-supported campus security",
-      ];
+
+  const places = [
+    { kicker: c.learningKicker, title: c.learningTitle, body: c.learningBody, image: "/kcmsc/student-life/students_under_proper_guideline.jpg", alt: bn ? "শ্রেণিকক্ষে কেসিএমএসসি শিক্ষার্থীরা" : "Students working in a KCMSC classroom" },
+    { kicker: c.libraryKicker, title: c.libraryTitle, body: c.libraryBody, image: "/kcmsc/media/students_at_library.jpg", alt: bn ? "লাইব্রেরিতে শিক্ষার্থীরা" : "Students at the KCMSC library" },
+    { kicker: c.gardenKicker, title: c.gardenTitle, body: c.gardenBody, image: "/kcmsc/media/rooftop_garden.jpg", alt: bn ? "কেসিএমএসসির ছাদবাগান" : "KCMSC rooftop garden" },
+  ];
 
   return (
-    <main className="bg-[#F8FAFC] text-[#183e30]">
-      {/* Opening image: let the campus photograph do the work. */}
-      <section className="kc-feature-hero relative min-h-[78svh] overflow-hidden bg-[#12382b] text-[#f7f1e6]">
-        <Image
-          src="/kcmsc/media/kcmsc3.jpg"
-          alt="Interior of K C Model School & College"
-          fill
-          priority
-          sizes="100vw"
-          quality={92}
-          className="object-cover object-[50%_48%]"
-        />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,39,29,.82)_0%,rgba(8,39,29,.46)_44%,rgba(8,39,29,.12)_78%,rgba(8,39,29,.25)_100%)]" />
-        <div className="absolute inset-x-0 bottom-0 border-t border-white/20">
-          <div className="mx-auto grid max-w-[1440px] gap-8 px-6 py-7 sm:px-10 lg:grid-cols-[1fr_auto] lg:px-14">
+    <div className="kc-homepage kc-home2" data-no-reveal>
+      <SubHero
+        image="/kcmsc/media/kcmsc3.jpg"
+        imageAlt={bn ? "বিদ্যালয় ভবনের ভেতরের দৃশ্য" : "Interior of K C Model School & College"}
+        kicker={c.eyebrow}
+        title={c.title}
+        body={c.intro}
+        actions={
+          <>
+            <a href="#spaces" className="h2-pill is-light">{bn ? "ক্যাম্পাস ঘুরে দেখুন" : "Explore the campus"}</a>
+            <Link href={`/${locale}/contact`} className="h2-pill is-outline">{c.contact}</Link>
+          </>
+        }
+      />
+
+      <section className="h2-section">
+        <div className="h2-wrap">
+          <div className="h2-head">
             <div>
-              <p className="kc-light-kicker">{c.eyebrow}</p>
-              <h1 className="mt-4 max-w-5xl font-heading text-[clamp(2.55rem,7vw,7.6rem)] leading-[.86] tracking-[-.055em]">
-                {c.title}
-              </h1>
-              <p className="mt-6 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">{c.intro}</p>
+              <p className="h2-kicker">{c.campusKicker}</p>
+              <h2 className="h2-title">{c.campusTitle}</h2>
             </div>
-            <p className="self-end border-l border-[#cbb56d]/70 pl-4 text-[12px] font-semibold uppercase tracking-[.17em] text-[#e2d18a] lg:mb-1">
-              {c.location}
-            </p>
+            <p>{c.campusBody}</p>
           </div>
+          <div className="h2-media h2-banner">
+            <Image src="/kcmsc/media/kcmsc1.jpg" alt={bn ? "কে সি মডেল স্কুল অ্যান্ড কলেজ ভবন" : "K C Model School & College campus building"} fill sizes="(min-width: 1180px) 1140px, 100vw" />
+          </div>
+          <p className="h2-caption">{c.location}</p>
+          <p className="h2-kicker">{c.factsKicker} · {c.factsTitle}</p>
+          <dl className="h2-stats is-four">
+            {c.facts.map(([number, label]) => (
+              <div key={label}><dt>{label}</dt><dd>{number}</dd></div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      {/* A single statement, followed by one strong architectural image. */}
-      <section className="bg-[#F8FAFC]">
-        <div className="mx-auto grid max-w-[1240px] gap-12 px-6 py-20 sm:px-10 sm:py-24 lg:grid-cols-[.55fr_1.45fr] lg:px-12 lg:py-28">
-          <div>
-            <p className="kc-classic-kicker">{c.campusKicker}</p>
-          </div>
-          <div>
-            <h2 className="max-w-5xl font-heading text-[clamp(2.2rem,5.3vw,5.8rem)] leading-[.9] tracking-[-.05em]">{c.campusTitle}</h2>
-            <p className="mt-7 max-w-3xl text-[16px] leading-8 text-[#64748B] sm:text-base">{c.campusBody}</p>
-          </div>
-        </div>
-        <div className="relative mx-auto max-w-[1440px] overflow-hidden">
-          <div className="relative aspect-[16/7] min-h-[250px] lg:min-h-[320px]">
-            <Image
-              src="/kcmsc/media/kcmsc1.jpg"
-              alt="K C Model School & College campus building"
-              fill
-              sizes="(min-width: 1440px) 1440px, 100vw"
-              quality={94}
-              className="object-cover object-[50%_58%]"
-            />
-          </div>
-          <div className="absolute bottom-0 left-0 bg-[#F8FAFC] px-5 py-3 text-[12px] font-semibold uppercase tracking-[.18em] text-[#52645a] sm:px-7">
-            K C Model School & College · Campus
-          </div>
-        </div>
-      </section>
-
-      {/* Three places, three photographs, no card wall. */}
-      <section className="bg-[#e9e2d6]">
-        <div className="mx-auto max-w-[1440px] px-6 py-16 sm:px-10 sm:py-20 lg:px-14 lg:py-24">
-          <div className="grid gap-20 lg:grid-cols-12 lg:gap-x-12">
-            <article className="lg:col-span-7">
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <Image src="/kcmsc/media/teacher_taking_class.jpg" alt="Students in a KCMSC classroom" fill sizes="(min-width: 1024px) 58vw, 100vw" quality={92} className="object-cover" />
-              </div>
-              <div className="mt-7 max-w-2xl">
-                <p className="kc-classic-kicker">{c.learningKicker}</p>
-                <h3 className="mt-3 font-heading text-[clamp(2rem,4vw,4rem)] leading-[.94] tracking-[-.04em]">{c.learningTitle}</h3>
-                <p className="mt-5 text-sm leading-7 text-[#64748B] sm:text-base">{c.learningBody}</p>
-              </div>
-            </article>
-
-            <article className="lg:col-span-4 lg:col-start-9 lg:mt-28">
-              <div className="relative aspect-[4/3] overflow-hidden">
-                <Image src="/kcmsc/media/students_at_library.jpg" alt="Students at the KCMSC library" fill sizes="(min-width: 1024px) 33vw, 100vw" quality={92} className="object-cover" />
-              </div>
-              <div className="mt-7">
-                <p className="kc-classic-kicker">{c.libraryKicker}</p>
-                <h3 className="mt-3 font-heading text-[clamp(2rem,3.2vw,3.2rem)] leading-[.96] tracking-[-.035em]">{c.libraryTitle}</h3>
-                <p className="mt-5 text-sm leading-7 text-[#64748B]">{c.libraryBody}</p>
-              </div>
-            </article>
-
-            <article className="lg:col-span-8 lg:col-start-3 lg:mt-4">
-              <div className="relative aspect-[16/8] overflow-hidden">
-                <Image src="/kcmsc/media/rooftop_garden.jpg" alt="KCMSC rooftop garden" fill sizes="(min-width: 1024px) 67vw, 100vw" quality={92} className="object-cover" />
-              </div>
-              <div className="mt-7 grid gap-6 sm:grid-cols-[.45fr_1fr]">
-                <p className="kc-classic-kicker">{c.gardenKicker}</p>
-                <div>
-                  <h3 className="font-heading text-[clamp(2rem,4vw,4rem)] leading-[.94] tracking-[-.04em]">{c.gardenTitle}</h3>
-                  <p className="mt-5 max-w-2xl text-sm leading-7 text-[#64748B] sm:text-base">{c.gardenBody}</p>
+      <section id="spaces" className="h2-section is-tint h2-anchor">
+        <div className="h2-wrap">
+          <div className="h2-cards is-three is-flush">
+            {places.map((place) => (
+              <div key={place.title} className="h2-card h2-photo-card">
+                <div className="h2-media">
+                  <Image src={place.image} alt={place.alt} fill sizes="(min-width: 640px) 360px, 100vw" />
                 </div>
+                <p className="h2-tag">{place.kicker}</p>
+                <h3>{place.title}</h3>
+                <p>{place.body}</p>
               </div>
-            </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Facts, deliberately restrained. */}
-      <section className="bg-[#12382b] text-[#f7f1e6]">
-        <div className="mx-auto max-w-[1240px] px-6 py-18 sm:px-10 sm:py-24 lg:px-12 lg:py-28">
-          <div className="grid gap-12 lg:grid-cols-[.45fr_1.55fr]">
-            <div>
-              <p className="kc-light-kicker">{c.factsKicker}</p>
-              <h2 className="mt-5 max-w-md font-heading text-[clamp(2.25rem,4.8vw,5rem)] leading-[.92] tracking-[-.045em]">{c.factsTitle}</h2>
-            </div>
-            <div className="grid border-t border-white/20 sm:grid-cols-2">
-              {c.facts.map(([number, label]) => (
-                <div key={number} className="border-b border-white/20 px-0 py-8 sm:px-7 sm:py-10 sm:first:pl-0">
-                  <p className="font-heading text-[clamp(2.5rem,5vw,5.5rem)] leading-none text-[#e2d18a]">{number}</p>
-                  <p className="mt-3 max-w-xs text-sm leading-6 text-white/70">{label}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-[#F8FAFC]">
-        <div className="mx-auto grid max-w-[1240px] gap-12 px-6 py-20 sm:px-10 sm:py-24 lg:grid-cols-[.65fr_1.35fr] lg:px-12 lg:py-28">
+      <section className="h2-section">
+        <div className="h2-wrap h2-split">
           <div>
-            <p className="kc-classic-kicker">{c.supportKicker}</p>
-            <h2 className="mt-5 max-w-xl font-heading text-[clamp(2.2rem,4.5vw,4.7rem)] leading-[.94] tracking-[-.04em]">{c.supportTitle}</h2>
+            <p className="h2-kicker">{c.supportKicker}</p>
+            <h2 className="h2-title">{c.supportTitle}</h2>
+            <p className="h2-muted">{c.supportBody}</p>
           </div>
-          <div>
-            <p className="max-w-2xl text-sm leading-7 text-[#64748B] sm:text-base">{c.supportBody}</p>
-            <div className="mt-9 grid border-t border-[#CBD5E1] sm:grid-cols-2">
-              {c.services.map((item, index) => (
-                <div key={item} className="grid grid-cols-[48px_1fr] border-b border-[#CBD5E1] py-4 text-sm text-[#354b41]">
-                  <span className="font-mono text-[12px] text-[#9c8040]">{String(index + 1).padStart(2, "0")}</span>
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <ol className="h2-ladder">
+            {c.services.map((item, index) => (
+              <li key={item}>
+                <span className="h2-num">{String(index + 1).padStart(2, "0")}</span>
+                <strong>{item}</strong>
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      <section className="bg-[#ebe4d8]">
-        <div className="mx-auto max-w-[1240px] px-6 py-20 sm:px-10 sm:py-24 lg:px-12 lg:py-28">
-          <div className="grid gap-10 border-y border-[#cec5b6] py-10 sm:py-14 lg:grid-cols-[1fr_.7fr] lg:items-end">
-            <div>
-              <p className="kc-classic-kicker">{c.closingKicker}</p>
-              <h2 className="mt-5 max-w-4xl font-heading text-[clamp(2.25rem,5vw,5.2rem)] leading-[.92] tracking-[-.045em]">{c.closingTitle}</h2>
-            </div>
-            <div>
-              <p className="max-w-xl text-sm leading-7 text-[#64748B]">{c.closingBody}</p>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <Link href={`/${locale}/admissions`} className="kc-classic-button kc-classic-button-primary">{c.admissions}</Link>
-                <Link href={`/${locale}/contact`} className="kc-classic-button kc-classic-button-outline">{c.contact}</Link>
-              </div>
-            </div>
+      <section className="h2-section is-dark">
+        <div className="h2-wrap">
+          <p className="h2-kicker">{c.closingKicker}</p>
+          <h2 className="h2-title">{c.closingTitle}</h2>
+          <p className="h2-muted">{c.closingBody}</p>
+          <div className="h2-buttons">
+            <Link href={`/${locale}/admissions`} className="h2-pill is-light">{c.admissions}</Link>
+            <Link href={`/${locale}/contact`} className="h2-pill is-outline">{c.contact}</Link>
           </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -201,14 +201,6 @@ export function Navbar({ locale }: { locale: Locale }) {
           ),
         },
         {
-          href: "clubs",
-          label: text("Clubs & Activities", "ক্লাব ও কার্যক্রম"),
-          description: text(
-            "Explore interests, clubs and extracurricular activities.",
-            "ক্লাব, আগ্রহ ও সহশিক্ষা কার্যক্রম।",
-          ),
-        },
-        {
           href: "facilities",
           label: text("Campus & Facilities", "ক্যাম্পাস ও সুবিধা"),
           description: text(
@@ -663,7 +655,7 @@ export function Navbar({ locale }: { locale: Locale }) {
                           group.id === "academics"
                             ? "/kcmsc/facilities/chemistry-lab.png"
                             : group.id === "student-life"
-                              ? "/kcmsc/student-life/class-party.jpg"
+                              ? "/kcmsc/student-life/vibrant_student_life.jpg"
                               : "/kcmsc/hero/kcmsc-building.jpg"
                         }
                         alt={
