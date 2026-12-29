@@ -3,6 +3,15 @@ import type { Locale } from "@/i18n/config";
 
 const SITE_URL = "https://kcmsc.edu.bd";
 
+/** The card shown when a link to the site is shared (1200×630). */
+export const LINK_PREVIEW_IMAGE = {
+  url: "/kcmsc/share/link-preview.jpg",
+  width: 1200,
+  height: 630,
+  type: "image/jpeg",
+  alt: "K C Model School & College website on a laptop and a phone",
+};
+
 export function adminPageMetadata(title: string, description: string): Metadata {
   return {
     title,
@@ -26,7 +35,8 @@ export function publicPageMetadata({
   description: string;
   descriptionBn: string;
 }): Metadata {
-  const normalizedPath = path === "/" ? "" : `/${path.replace(/^\/+/, "")}`;
+  const trimmed = path.replace(/^\/+/, "");
+  const normalizedPath = trimmed ? `/${trimmed}` : "";
   const canonicalPath = `/${locale}${normalizedPath}`;
 
   return {
@@ -43,7 +53,11 @@ export function publicPageMetadata({
     openGraph: {
       title: locale === "bn" ? titleBn : title,
       description: locale === "bn" ? descriptionBn : description,
-      url: `${SITE_URL}${canonicalPath}`,
+      // Relative on purpose: resolved against the address the site is opened on,
+      // so social networks read the preview from the link that was shared.
+      url: canonicalPath,
+      siteName: "K C Model School & College",
+      images: [LINK_PREVIEW_IMAGE],
       locale: locale === "bn" ? "bn_BD" : "en_US",
       alternateLocale: locale === "bn" ? ["en_US"] : ["bn_BD"],
       type: "website",

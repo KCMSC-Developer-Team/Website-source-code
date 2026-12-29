@@ -6,27 +6,38 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-serif-bengali";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollToTop } from "@/components/motion/ScrollToTop";
+import { LINK_PREVIEW_IMAGE } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  metadataBase: new URL("https://update.kcmsc.edu.bd"),
-  title: "K C Model School & College",
-  description:
-    "Official website of K C Model School & College, Dakshinkhan, Dhaka.",
-  openGraph: {
-    images: [
-      {
-        url: "/kcmsc/hero/kcmsc-building.jpg",
-        width: 3200,
-        height: 1800,
-        alt: "K C Model School & College building",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    images: ["/kcmsc/hero/kcmsc-building.jpg"],
-  },
-};
+const FALLBACK_ORIGIN = "https://update.kcmsc.edu.bd";
+
+// Link previews need absolute image addresses on the same host as the shared link.
+function requestOrigin() {
+  const list = headers();
+  const forwarded = list.get("x-forwarded-host") ?? list.get("host") ?? "";
+  const host = forwarded.replace(/,.*$/, "").trim();
+  if (!/^[a-z0-9.-]+(:\d+)?$/i.test(host) || !host.includes(".")) {
+    return FALLBACK_ORIGIN;
+  }
+  return `https://${host}`;
+}
+
+export function generateMetadata(): Metadata {
+  return {
+    metadataBase: new URL(requestOrigin()),
+    title: "K C Model School & College",
+    description:
+      "Official website of K C Model School & College, Dakshinkhan, Dhaka.",
+    openGraph: {
+      siteName: "K C Model School & College",
+      type: "website",
+      images: [LINK_PREVIEW_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      images: [LINK_PREVIEW_IMAGE],
+    },
+  };
+}
 
 export default function RootLayout({
   children,
