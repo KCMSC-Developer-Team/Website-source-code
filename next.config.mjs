@@ -2,6 +2,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Do not advertise the framework in an x-powered-by response header.
+  poweredByHeader: false,
 
   async redirects() {
     // Legacy public URLs that have a verified equivalent in the new site.
