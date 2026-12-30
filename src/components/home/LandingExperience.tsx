@@ -293,15 +293,15 @@ export function LandingExperience({
   ];
 
   const programs = [
-    { title: t.academics, body: t.academicsBody, image: "/kcmsc/student-life/students_under_proper_guideline.jpg", href: `/${locale}/academics` },
-    { title: t.life, body: t.lifeBody, image: "/kcmsc/student-life/vibrant_student_culture.jpg", href: `/${locale}/student-life` },
-    { title: t.campus, body: t.campusBody, image: "/kcmsc/kc/kcmsc1.jpg", href: `/${locale}/facilities` },
+    { title: t.academics, body: t.academicsBody, image: "/kcmsc/student-life/students_under_proper_guideline.jpg", alt: bn ? "শ্রেণিকক্ষে বসে লিখছে শিক্ষার্থীরা" : "Students writing at their desks in a classroom", href: `/${locale}/academics` },
+    { title: t.life, body: t.lifeBody, image: "/kcmsc/student-life/vibrant_student_culture.jpg", alt: bn ? "রঙ মেখে দলবদ্ধভাবে দাঁড়ানো শিক্ষার্থীরা" : "Students covered in coloured powder posing as a group", href: `/${locale}/student-life` },
+    { title: t.campus, body: t.campusBody, image: "/kcmsc/kc/kcmsc1.jpg", alt: bn ? "রাস্তা থেকে দেখা কে সি মডেল স্কুল অ্যান্ড কলেজ ভবন" : "The K C Model School & College building seen from the street", href: `/${locale}/facilities` },
   ];
   const facilityImages = [
-    "/kcmsc/kc/kcmsc3.jpg",
-    "/kcmsc/facilities/chemistry-lab.png",
-    "/kcmsc/facilities/students_at_library.jpg",
-    "/kcmsc/facilities/rooftop_garden.jpg",
+    { src: "/kcmsc/kc/kcmsc3.jpg", alt: bn ? "বিদ্যালয় ভবনের ভেতরের উঁচু প্রাঙ্গণ ঘিরে বারান্দাগুলো" : "Galleries around the tall inner courtyard of the school building" },
+    { src: "/kcmsc/facilities/chemistry-lab.png", alt: bn ? "রসায়ন ল্যাবে ফ্লাস্ক পর্যবেক্ষণ করছে এক শিক্ষার্থী" : "A student examining a flask in the chemistry laboratory" },
+    { src: "/kcmsc/facilities/students_at_library.jpg", alt: bn ? "লাইব্রেরির তাকের পাশে বই পড়ছে শিক্ষার্থীরা" : "Students reading books beside the library shelves" },
+    { src: "/kcmsc/facilities/rooftop_garden.jpg", alt: bn ? "ছাদবাগানের গাছের মাঝে একজন বক্তাকে ঘিরে শিক্ষার্থীরা" : "Students gathered around a speaker among the plants of the rooftop garden" },
   ];
   const stats = [
     { value: t.studentsValue, label: x.studentStat },
@@ -382,7 +382,7 @@ export function LandingExperience({
                     <ul>{x.tags[index]!.map((tag) => <li key={tag}>{tag}</li>)}</ul>
                   </div>
                   <div className="h2-media">
-                    <Image src={item.image} alt="" fill sizes="(min-width: 900px) 280px, 100vw" />
+                    <Image src={item.image} alt={item.alt} fill sizes="(min-width: 900px) 280px, 100vw" />
                   </div>
                 </Reveal>
               </li>
@@ -405,7 +405,7 @@ export function LandingExperience({
           <div className="h2-bento">
             {x.facilities.map(([title, sub], index) => (
               <Link key={title} href={`/${locale}/facilities`} className="h2-media h2-tile">
-                <Image src={facilityImages[index]!} alt="" fill sizes="(min-width: 900px) 33vw, 100vw" />
+                <Image src={facilityImages[index]!.src} alt={facilityImages[index]!.alt} fill sizes="(min-width: 900px) 33vw, 100vw" />
                 <span><strong>{title}</strong><small>{sub}</small></span>
               </Link>
             ))}
@@ -445,7 +445,7 @@ export function LandingExperience({
               <figure className="h2-quote">
                 {featured.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={featured.photoUrl} alt="" />
+                  <img src={featured.photoUrl} alt={alumniText(featured).name} />
                 ) : null}
                 <blockquote>“{alumniText(featured).quote}”</blockquote>
                 <figcaption><strong>{alumniText(featured).name}</strong><span>{alumniText(featured).role}</span></figcaption>

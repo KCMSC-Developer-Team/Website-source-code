@@ -56,7 +56,7 @@ export default async function LocaleLayout({
   return (
     <div
       lang={locale}
-      className={locale === "bn" ? "font-bangla" : "font-sans"}
+      className={`kc-public ${locale === "bn" ? "font-bangla" : "font-sans"}`}
     >
       <ScrollEffects progress />
       <Navbar locale={locale} />

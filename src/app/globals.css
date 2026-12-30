@@ -2734,3 +2734,31 @@ html {
   .kc-faculty-columns { grid-template-columns: repeat(3, 46%); gap: 10px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; }
   .kc-faculty-column { scroll-snap-align: start; }
 }
+
+/* Phones: readable text and comfortable tap areas on the public site. Desktop is unchanged. */
+@media (max-width: 767px) {
+  .kc-public :is(footer p, footer a, footer address, header [class*="text-["], .kc-navbar-menu) { font-size: 14px !important; }
+  .kc-public .kc-home2 :is(.h2-kicker, .h2-hero-kicker, .h2-num, .h2-tag, .h2-caption, .h2-hero-note, small, time, dt, dd, figcaption, figcaption span, .h2-program ul li, .h2-program h3 span, .h2-excel-head > p, .h2-excel li p, .h2-person p, .h2-person.is-compact p, .h2-records p, .h2-group, .h2-signoff, .h2-field-label, .h2-page, .h2-steps li, .h2-form-top, .h2-optional summary span, .h2-ladder em, .h2-voice-batch, .h2-voice-role, .h2-file-foot, .h2-search > span, .h2-byline, .h2-chips button, .h2-event-venue, .h2-message cite) { font-size: 14px; }
+  .kc-public .kc-home2 :is(label, form p, form a) { font-size: max(14px, 0.875rem); }
+  .kc-public main p.text-xs { font-size: 14px !important; }
+  .kc-public .kc-faculty-column h3, .kc-public .kc-faculty-column span, .kc-public .kc-faculty-column p { font-size: 14px !important; letter-spacing: 0 !important; }
+  .kc-public .kc-faculty-column span.absolute { padding-inline: 8px; text-transform: none; }
+
+  .kc-public footer nav a, .kc-public footer address a { display: flex; min-width: 44px; min-height: 44px; align-items: center; }
+  .kc-public footer nav a + a { margin-top: -4px; }
+  .kc-public footer a[aria-label] { width: 44px; height: 44px; }
+  .kc-public :is(.kc-navbar-search, .kc-navbar-menu, header button, [role="dialog"] button) { min-width: 44px; min-height: 44px; }
+  .kc-public .kc-navbar-brand { min-height: 44px; }
+  .kc-public .kc-home2 :is(summary, .h2-page, .h2-chips button) { min-height: 44px; align-items: center; }
+  .kc-public .kc-home2 :is(.h2-link, .h2-program h3 a) { display: inline-flex; min-width: 44px; min-height: 44px; align-items: center; }
+  .kc-public .kc-home2 input:is([type="radio"], [type="checkbox"]) { flex: none; width: 20px; height: 20px; }
+  .kc-public .kc-home2 label:has(input:is([type="radio"], [type="checkbox"])) { min-height: 44px; align-items: center; }
+}
+
+/* Narrow phones: offer only the other language so the school name keeps its room. */
+@media (max-width: 430px) {
+  .kc-public .kc-navbar-actions { gap: 2px; }
+  .kc-public .kc-navbar-actions [role="group"] button[aria-current="true"] { display: none; }
+  .kc-public .kc-navbar-actions .kc-navbar-menu { padding-inline: 8px; letter-spacing: 0; }
+  .kc-public .kc-navbar-title { font-size: 14px !important; }
+}
