@@ -11,6 +11,7 @@ import { notFound } from "next/navigation";
 import { KnowledgeQuiz } from "@/components/engagement/KnowledgeQuiz";
 import { SitePopup } from "@/components/layout/SitePopup";
 import { ScrollEffects } from "@/components/motion/ScrollEffects";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
 // Database-backed public pages must render at request time. The Dokploy/Nixpacks
@@ -65,6 +66,7 @@ export default async function LocaleLayout({
       <SitePopup locale={locale} />
       {/* The script only exists on Vercel; elsewhere it is a 404 on every page. */}
       {process.env.VERCEL ? <SpeedInsights /> : null}
+      <GoogleAnalytics />
     </div>
   );
 }

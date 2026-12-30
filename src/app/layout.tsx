@@ -32,6 +32,8 @@ export function generateMetadata(): Metadata {
       type: "website",
       images: [LINK_PREVIEW_IMAGE],
     },
+    // Search Console ownership tag; omitted until the token is set.
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION?.trim() || undefined },
     twitter: {
       card: "summary_large_image",
       images: [LINK_PREVIEW_IMAGE],

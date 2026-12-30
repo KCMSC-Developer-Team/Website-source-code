@@ -92,12 +92,13 @@ export function FacultyShowcase({
     const loop: FacultyCard[] = [];
 
     while (loop.length < Math.max(2, source.length)) loop.push(...source);
-    return loop;
+    // Cards past `unique` are only there to fill the scroll.
+    return { loop, unique: members.length };
   });
 
   return (
     <div className="kc-faculty-columns" role="region" aria-label={ariaLabel}>
-      {columns.map((loop, columnIndex) => {
+      {columns.map(({ loop, unique }, columnIndex) => {
         const isCenter = columnIndex === 1;
         const style = {
           "--kc-faculty-duration": `${Math.max(36, loop.length * 7)}s`,
@@ -119,6 +120,8 @@ export function FacultyShowcase({
                   key={`a-${card.id}-${index}`}
                   href={`/${locale}/teachers/${card.id}`}
                   className={cardClass}
+                  aria-hidden={index >= unique ? true : undefined}
+                  tabIndex={index >= unique ? -1 : undefined}
                 >
                   <FacultyCardFace card={card} isCenter={isCenter} />
                 </Link>
