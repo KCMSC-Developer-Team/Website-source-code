@@ -16,7 +16,7 @@ export type Person = {
 
 export const aboutContent = {
   intro:
-    "K C Model School and College (KCMSC) is a renowned educational institution near Uttara, at 275 Prembagan, Dakshinkhan, Dhaka-1230.",
+    "K C Model School & College (KCMSC) is a renowned educational institution near Uttara, at 275 Prembagan, Dakshinkhan, Dhaka-1230.",
 
   story: [
     "KCMSC was founded in 2014 by a leading industrialist of Bangladesh, Al-Hajj Md. Khosru Chowdhury (CIP), founder of Nipa Group. He dreamt of building an ideal institution that would produce citizens capable of meeting the challenges of the 21st century.",

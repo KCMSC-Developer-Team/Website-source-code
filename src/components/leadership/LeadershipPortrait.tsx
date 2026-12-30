@@ -32,7 +32,7 @@ export function LeadershipPortrait({ src, alt, label }: LeadershipPortraitProps)
       <div className="absolute left-3 top-3 grid h-11 w-11 place-items-center rounded-xl bg-white/95 p-1 shadow-sm">
         <Image
           src="/kcmsc/kcmsc-logo.webp"
-          alt="KC Model School & College crest"
+          alt="K C Model School & College crest"
           width={36}
           height={36}
           className="h-9 w-9 object-contain"

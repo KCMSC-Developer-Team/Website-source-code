@@ -36,7 +36,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
   return (
     <div className="kc-homepage kc-home2" data-no-reveal>
       <section className="h2-hero is-sub">
-        <Image src="/kcmsc/student-life/student_trip1.jpg" alt="K C Model School and College students and teachers on a trip" fill priority sizes="100vw" />
+        <Image src="/kcmsc/student-life/student_trip1.jpg" alt="K C Model School & College students and teachers on a trip" fill priority sizes="100vw" />
         <div className="h2-wrap h2-hero-inner">
           <h1>{bn ? "আমাদের পরিচয়" : "About KCMSC"}</h1>
           <div className="h2-hero-side">
@@ -61,7 +61,7 @@ export default async function AboutPage({ params }: AboutPageProps) {
           </div>
           <div>
             <div className="h2-media h2-portrait">
-              <Image src="/kcmsc/hero/kcmsc-building.jpg" alt="K C Model School and College building" fill sizes="(min-width: 900px) 40vw, 100vw" />
+              <Image src="/kcmsc/hero/kcmsc-building.jpg" alt="K C Model School & College building" fill sizes="(min-width: 900px) 40vw, 100vw" />
             </div>
             <p className="h2-caption">{bn ? "একটি স্পষ্ট স্বপ্ন থেকে যাত্রা শুরু।" : "A school founded on a clear vision."}</p>
             <dl className="h2-stats">
