@@ -36,7 +36,7 @@ export function LanguageSwitcher({ current }: { current: Locale }) {
               : "text-ink-muted hover:bg-surface"
           }`}
         >
-          {locale === "en" ? "EN" : "বাং"}
+          {locale === "en" ? "EN" : <span style={{ fontFamily: '"KC Bangla Label", serif' }}>বাং</span>}
         </button>
       ))}
     </div>

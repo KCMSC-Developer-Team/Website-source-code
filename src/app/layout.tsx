@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import "@fontsource-variable/inter";
-import "@fontsource-variable/noto-serif-bengali";
+import "./fonts/bengali.css";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { ScrollToTop } from "@/components/motion/ScrollToTop";
 import { LINK_PREVIEW_IMAGE } from "@/lib/seo";
