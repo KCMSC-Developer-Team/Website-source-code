@@ -34,7 +34,7 @@ function parse(source: string) {
 
 /**
  * Counts up to the number inside `text` when scrolled into view, keeping any
- * prefix/suffix ("98.48%", "২,৩৩৬", "+12"). The server-rendered markup always
+ * prefix/suffix ("98.46%", "২,৩৩৬", "+12"). The server-rendered markup always
  * contains the final value, so search engines, print and no-JS visitors see it.
  */
 export function CountUp({

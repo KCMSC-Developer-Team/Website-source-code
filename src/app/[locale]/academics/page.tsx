@@ -264,7 +264,7 @@ const results = [
     year: "2024",
     appeared: "130",
     passed: "128",
-    rate: 98.48,
+    rate: 98.46,
     gpa: "67",
   },
   {

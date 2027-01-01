@@ -167,7 +167,7 @@ const extra = {
     ],
     excellenceTitle: "Academic results",
     excellence: [
-      ["SSC 2024: 98.48% passed", "128 of 130 candidates passed, with 67 achieving GPA 5."],
+      ["SSC 2024: 98.46% passed", "128 of 130 candidates passed, with 67 achieving GPA 5."],
       ["HSC 2024: 100% passed", "All 47 candidates passed, with 13 achieving GPA 5."],
       ["Supported classrooms", "Teaching is supported by projectors and laptops, with dedicated science and computer laboratories."],
     ],
@@ -211,7 +211,7 @@ const extra = {
     ],
     excellenceTitle: "একাডেমিক ফলাফল",
     excellence: [
-      ["SSC ২০২৪: পাসের হার ৯৮.৪৮%", "১৩০ জনের মধ্যে ১২৮ জন উত্তীর্ণ, ৬৭ জন GPA 5 পেয়েছে।"],
+      ["SSC ২০২৪: পাসের হার ৯৮.৪৬%", "১৩০ জনের মধ্যে ১২৮ জন উত্তীর্ণ, ৬৭ জন GPA 5 পেয়েছে।"],
       ["HSC ২০২৪: পাসের হার ১০০%", "৪৭ জন পরীক্ষার্থীর সবাই উত্তীর্ণ, ১৩ জন GPA 5 পেয়েছে।"],
       ["সহায়ক শ্রেণিকক্ষ", "প্রজেক্টর ও ল্যাপটপ-সহায়ক পাঠদান এবং আলাদা বিজ্ঞান ও কম্পিউটার ল্যাব।"],
     ],
